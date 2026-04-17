@@ -127,6 +127,24 @@ const Results = () => {
         setAutoSaved(true);
         setSavedId(savedRow.id);
       }
+
+      // Anonymised comparable-outcomes metadata (RLS enforces opt-in)
+      try {
+        const { inferTaxType } = await import("@/lib/inferTaxType");
+        const taxType = inferTaxType(result as TaxAnalysis, data!);
+        await supabase.from("comparable_outcomes").insert({
+          jurisdiction: data!.jurisdiction,
+          tax_type: taxType,
+          risk_level: (result as TaxAnalysis).riskLevel,
+          risk_score: (result as TaxAnalysis).riskScore,
+          client_type: data!.clientType,
+          critical_weakness:
+            (result as TaxAnalysis).criticalWeaknesses?.[0] ?? null,
+        });
+        // Silently ignore RLS rejection (user opted out) — no user-facing error.
+      } catch {
+        /* no-op */
+      }
     } catch (e: any) {
       const msg = e?.message || "An unexpected error occurred. Please try again.";
       setError(msg);
