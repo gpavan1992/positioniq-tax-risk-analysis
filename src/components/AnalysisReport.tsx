@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, Printer, Bookmark, Check, Archive } from "lucide-react";
+import { Download, Printer, Bookmark, Check, Archive, Mail, Lock } from "lucide-react";
 import { generatePDF } from "@/lib/generatePDF";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 import { Button } from "@/components/ui/button";
 import type { TaxAnalysis } from "@/types/analysis";
 import type { TaxFormData } from "@/data/sampleScenarios";
