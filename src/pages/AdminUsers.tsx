@@ -9,6 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
+interface SubscriptionInfo {
+  status: string;
+  environment: string;
+  cancel_at_period_end: boolean | null;
+  current_period_end: string | null;
+  active: boolean;
+}
+
 interface AdminUserRow {
   id: string;
   email: string | null;
@@ -16,7 +24,31 @@ interface AdminUserRow {
   last_sign_in_at: string | null;
   first_name: string | null;
   roles: string[];
+  analysis_count: number;
+  subscription: SubscriptionInfo | null;
 }
+
+const subscriptionBadge = (sub: SubscriptionInfo | null) => {
+  if (!sub) {
+    return {
+      label: "Free",
+      className: "text-muted-foreground border-border",
+    };
+  }
+  if (sub.active) {
+    const isLive = sub.environment === "live";
+    return {
+      label: sub.cancel_at_period_end
+        ? `Pro · Canceling${isLive ? "" : " (test)"}`
+        : `Pro${isLive ? "" : " (test)"}`,
+      className: "text-primary border-primary/40",
+    };
+  }
+  return {
+    label: `${sub.status}${sub.environment === "live" ? "" : " (test)"}`,
+    className: "text-muted-foreground border-border",
+  };
+};
 
 const callAdmin = async (body: Record<string, unknown>) => {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
@@ -196,6 +228,7 @@ const AdminUsers = () => {
             const isCurrentUser = u.id === user.id;
             const isUserAdmin = u.roles.includes("admin");
             const isBusy = busyId === u.id;
+            const planBadge = subscriptionBadge(u.subscription);
             return (
               <div
                 key={u.id}
@@ -216,6 +249,19 @@ const AdminUsers = () => {
                         Admin
                       </span>
                     )}
+                    <span
+                      className={`font-mono text-[9px] uppercase tracking-[0.2em] border px-1.5 py-0.5 ${planBadge.className}`}
+                      title={
+                        u.subscription?.current_period_end
+                          ? `Renews/expires ${formatDate(u.subscription.current_period_end)}`
+                          : undefined
+                      }
+                    >
+                      {planBadge.label}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground border border-border px-1.5 py-0.5">
+                      {u.analysis_count} {u.analysis_count === 1 ? "analysis" : "analyses"}
+                    </span>
                   </div>
                   <p className="text-[11px] font-mono text-muted-foreground mt-1">
                     {u.first_name ? `${u.first_name} · ` : ""}

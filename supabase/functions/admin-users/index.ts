@@ -62,10 +62,22 @@ Deno.serve(async (req) => {
         .in("user_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
       if (rolesErr) return json({ error: rolesErr.message }, 500);
 
+      const safeIds = ids.length ? ids : ["00000000-0000-0000-0000-000000000000"];
+
       const { data: profiles } = await admin
         .from("profiles")
         .select("id, first_name")
-        .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+        .in("id", safeIds);
+
+      const { data: analyses } = await admin
+        .from("saved_analyses")
+        .select("user_id")
+        .in("user_id", safeIds);
+
+      const { data: subs } = await admin
+        .from("subscriptions")
+        .select("user_id, status, environment, current_period_end, cancel_at_period_end")
+        .in("user_id", safeIds);
 
       const roleMap = new Map<string, string[]>();
       (roles ?? []).forEach((r) => {
@@ -76,6 +88,39 @@ Deno.serve(async (req) => {
       const profileMap = new Map<string, string | null>();
       (profiles ?? []).forEach((p) => profileMap.set(p.id, p.first_name));
 
+      const analysisMap = new Map<string, number>();
+      (analyses ?? []).forEach((a) => {
+        if (!a.user_id) return;
+        analysisMap.set(a.user_id, (analysisMap.get(a.user_id) ?? 0) + 1);
+      });
+
+      const now = Date.now();
+      const subMap = new Map<
+        string,
+        { status: string; environment: string; cancel_at_period_end: boolean | null; current_period_end: string | null; active: boolean }
+      >();
+      (subs ?? []).forEach((s) => {
+        const isActive =
+          (s.status === "active" || s.status === "trialing") &&
+          (!s.current_period_end || new Date(s.current_period_end).getTime() > now);
+        const existing = subMap.get(s.user_id);
+        // Prefer an active live sub; otherwise keep the most "useful" row.
+        const candidate = {
+          status: s.status,
+          environment: s.environment,
+          cancel_at_period_end: s.cancel_at_period_end,
+          current_period_end: s.current_period_end,
+          active: isActive,
+        };
+        if (
+          !existing ||
+          (candidate.active && !existing.active) ||
+          (candidate.active && existing.active && candidate.environment === "live")
+        ) {
+          subMap.set(s.user_id, candidate);
+        }
+      });
+
       const users = list.users.map((u) => ({
         id: u.id,
         email: u.email,
@@ -83,6 +128,8 @@ Deno.serve(async (req) => {
         last_sign_in_at: u.last_sign_in_at,
         first_name: profileMap.get(u.id) ?? null,
         roles: roleMap.get(u.id) ?? [],
+        analysis_count: analysisMap.get(u.id) ?? 0,
+        subscription: subMap.get(u.id) ?? null,
       }));
 
       return json({ users });
