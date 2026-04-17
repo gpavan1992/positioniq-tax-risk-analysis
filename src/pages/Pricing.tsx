@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Check, X, Loader2, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
@@ -47,6 +47,8 @@ const FAQ = [
 
 const Pricing = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromAuth = searchParams.get("from") === "auth";
   const { user } = useAuth();
   const { isPro, refresh } = useSubscription();
   const { toast } = useToast();
@@ -55,7 +57,7 @@ const Pricing = () => {
   const handleUpgrade = async () => {
     if (!user) {
       sessionStorage.setItem("piq_post_checkout_return", "/pricing");
-      navigate("/auth");
+      navigate("/auth?tab=signup");
       return;
     }
     setLoading(true);
@@ -209,7 +211,7 @@ const Pricing = () => {
                   ) : (
                     <>
                       <Sparkles className="h-3.5 w-3.5" />
-                      Upgrade to Pro →
+                      {fromAuth && !user ? "Get Started →" : "Upgrade to Pro →"}
                     </>
                   )}
                 </button>
