@@ -14,6 +14,7 @@ import type { TaxFormData } from "@/data/sampleScenarios";
 import type { Json } from "@/integrations/supabase/types";
 import type { StrengtheningPlan } from "@/types/strengthening";
 import ComparablePositions from "@/components/ComparablePositions";
+import { JurisdictionIntelligencePanel } from "@/components/JurisdictionIntelligence";
 import { inferTaxType } from "@/lib/inferTaxType";
 
 interface Props {
@@ -434,6 +435,11 @@ const AnalysisReport = ({
           jurisdiction={formData.jurisdiction}
           taxType={inferTaxType(analysis, formData)}
         />
+      </AnimateIn>
+
+      {/* ── Jurisdiction intelligence context ── */}
+      <AnimateIn index={3} className="no-print">
+        <JurisdictionIntelligencePanel jurisdiction={formData.jurisdiction} />
       </AnimateIn>
 
       {/* ── Outcome probabilities ── */}

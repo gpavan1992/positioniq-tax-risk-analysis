@@ -158,6 +158,47 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
   );
 };
 
+/**
+ * Always-visible variant for the Results page. Renders the same intelligence
+ * rows without the collapse animation, with a section label.
+ */
+export const JurisdictionIntelligencePanel = ({ jurisdiction }: { jurisdiction: string }) => {
+  const rows = intelligence[jurisdiction];
+  if (!rows) return null;
+
+  return (
+    <div className="bg-card border border-border p-6">
+      <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
+        {jurisdiction} Authority Intelligence
+      </p>
+      <div className="divide-y divide-border">
+        {rows.map((row) => (
+          <div key={row.topic} className="py-3 first:pt-0 last:pb-0">
+            <div className="flex items-baseline gap-2 mb-1.5">
+              <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-foreground">
+                {row.topic}
+              </span>
+              <span className="text-[10px] font-mono text-muted-foreground">—</span>
+              <span className={`text-[10px] font-mono uppercase tracking-[0.15em] ${severityClass(row.severity)}`}>
+                {row.severity}
+              </span>
+            </div>
+            <p className="text-xs font-sans text-foreground/80 leading-relaxed">
+              {row.description}
+            </p>
+            <p className="text-[10px] font-mono text-muted-foreground/70 text-right mt-1.5">
+              {row.source}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border">
+        Intelligence updated April 2026
+      </p>
+    </div>
+  );
+};
+
 export const IntelligenceToggle = ({
   open,
   onClick,
