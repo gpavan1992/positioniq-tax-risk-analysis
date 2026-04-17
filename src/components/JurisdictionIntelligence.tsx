@@ -73,8 +73,11 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                 </div>
               ))}
             </div>
-            <p className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border">
-              Intelligence updated {formatUpdated(rows!) ?? "recently"}
+            <p
+              className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border cursor-help"
+              title={formatUpdatedFull(rows!)}
+            >
+              Intelligence updated {formatUpdatedShort(rows!) ?? "recently"}
             </p>
           </div>
         )}
@@ -136,8 +139,11 @@ export const JurisdictionIntelligencePanel = ({
           );
         })}
       </div>
-      <p className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border">
-        Intelligence updated {formatUpdated(rows) ?? "recently"}
+      <p
+        className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border cursor-help"
+        title={formatUpdatedFull(rows)}
+      >
+        Intelligence updated {formatUpdatedShort(rows) ?? "recently"}
       </p>
     </div>
   );
