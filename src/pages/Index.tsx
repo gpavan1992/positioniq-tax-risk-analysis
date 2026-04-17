@@ -134,9 +134,16 @@ const Index = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="jurisdiction" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                Jurisdiction
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="jurisdiction" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                  Jurisdiction
+                </Label>
+                <IntelligenceToggle
+                  open={intelOpen}
+                  onClick={() => setIntelOpen((o) => !o)}
+                  disabled={!form.jurisdiction}
+                />
+              </div>
               <Select
                 value={form.jurisdiction}
                 onValueChange={(v) => setForm((f) => ({ ...f, jurisdiction: v }))}
