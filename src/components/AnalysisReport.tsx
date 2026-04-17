@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles } from "lucide-react";
-import { ConfidenceLegend } from "@/components/ConfidenceLegend";
+import { ConfidenceLegend, PrintConfidenceLegend } from "@/components/ConfidenceLegend";
 import { generatePDF } from "@/lib/generatePDF";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
