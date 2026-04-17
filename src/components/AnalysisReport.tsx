@@ -116,16 +116,99 @@ const OutcomeColumn = ({ pct, label, sublabel, color, delay }: { pct: number; la
 
 /* ── Main component ── */
 
-const AnalysisReport = ({ analysis, formData, onBack, alreadySaved = false }: Props & { alreadySaved?: boolean }) => {
-  const [argTab, setArgTab] = useState<"for" | "against">("for");
+const AnalysisReport = ({
+  analysis,
+  formData,
+  onBack,
+  alreadySaved = false,
+  analysisId = null,
+  initialStrengthening = null,
+}: Props & { alreadySaved?: boolean }) => {
+  type ArgTab = "for" | "against" | "strengthen";
+  const [argTab, setArgTab] = useState<ArgTab>("for");
   const [saved, setSaved] = useState(alreadySaved);
   const [saving, setSaving] = useState(false);
   const [emailing, setEmailing] = useState(false);
+  const [strengthening, setStrengthening] = useState<StrengtheningPlan | null>(
+    initialStrengthening,
+  );
+  const [strengthLoading, setStrengthLoading] = useState(false);
+  const [strengthError, setStrengthError] = useState<string | null>(null);
+  const persistedRef = useRef(false);
   const { toast } = useToast();
   const { user } = useAuth();
   const { isPro } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
   const navigate = useNavigate();
+
+  // Background strengthening pass (Pro only). Skip if we already have a plan.
+  useEffect(() => {
+    if (!isPro) return;
+    if (strengthening) return;
+    if (!analysis?.criticalWeaknesses?.length) return;
+
+    let cancelled = false;
+    setStrengthLoading(true);
+    setStrengthError(null);
+
+    (async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke(
+          "strengthen-position",
+          { body: { analysis } },
+        );
+        if (cancelled) return;
+
+        if (error) {
+          let msg = "Couldn't generate strengthening plan.";
+          try {
+            const ctxBody = (error as any)?.context?.body;
+            if (ctxBody?.error) msg = ctxBody.error;
+            else if (typeof error.message === "string" && error.message) msg = error.message;
+          } catch {
+            /* keep default */
+          }
+          setStrengthError(msg);
+          return;
+        }
+
+        if (data?.error) {
+          setStrengthError(data.error);
+          return;
+        }
+
+        setStrengthening(data as StrengtheningPlan);
+      } catch (e: any) {
+        if (!cancelled) {
+          setStrengthError(e?.message || "Network error");
+        }
+      } finally {
+        if (!cancelled) setStrengthLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPro, analysis, strengthening]);
+
+  // Persist strengthening output to the saved row once both are available
+  useEffect(() => {
+    if (!strengthening) return;
+    if (!analysisId) return;
+    if (persistedRef.current) return;
+    persistedRef.current = true;
+    supabase
+      .from("saved_analyses")
+      .update({ strengthening_data: strengthening as unknown as Json })
+      .eq("id", analysisId)
+      .then(({ error }) => {
+        if (error) {
+          persistedRef.current = false;
+          console.warn("Failed to persist strengthening_data:", error.message);
+        }
+      });
+  }, [strengthening, analysisId]);
 
   const handleExportPDF = () => {
     if (!isPro) {
