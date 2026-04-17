@@ -20,6 +20,7 @@ const fetchAll = async () => {
     .from("jurisdiction_intelligence")
     .select("*")
     .order("jurisdiction", { ascending: true })
+    .order("updated_at", { ascending: false })
     .order("display_order", { ascending: true });
   if (error || !data) return [];
   cache = data as IntelRow[];
