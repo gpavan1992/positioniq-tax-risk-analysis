@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AppHeader, AppFooter } from "@/components/AppShell";
+import { AuditLogPanel } from "@/components/AuditLogPanel";
 
 const JURISDICTIONS = ["UK", "US", "EU", "Multi-jurisdiction"];
 const SEVERITIES = [
@@ -41,6 +42,7 @@ const AdminIntelligence = () => {
   const [filter, setFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [auditKey, setAuditKey] = useState(0);
 
   useEffect(() => {
     if (authLoading || roleLoading) return;
@@ -126,6 +128,7 @@ const AdminIntelligence = () => {
     setSavingId(null);
     toast({ title: "Saved" });
     invalidateIntelligence();
+    setAuditKey((k) => k + 1);
     void load();
   };
 
@@ -154,6 +157,7 @@ const AdminIntelligence = () => {
     }
     toast({ title: "Deleted" });
     invalidateIntelligence();
+    setAuditKey((k) => k + 1);
     void load();
   };
 
@@ -396,6 +400,8 @@ const AdminIntelligence = () => {
             );
           })}
         </div>
+
+        <AuditLogPanel refreshKey={auditKey} />
       </main>
       <AppFooter />
     </div>
