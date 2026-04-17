@@ -55,6 +55,7 @@ const Pricing = () => {
   const { user } = useAuth();
   const { isPro, refresh } = useSubscription();
   const { toast } = useToast();
+  const { openPortal, loading: portalLoading } = useBillingPortal();
   const [loading, setLoading] = useState(false);
   const [cycle, setCycle] = useState<Cycle>("annual");
 
