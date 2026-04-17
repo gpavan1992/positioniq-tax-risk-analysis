@@ -45,7 +45,7 @@ const App = () => (
             </UpgradeModalProvider>
           </SubscriptionProvider>
         </AuthProvider>
-      </AuthProvider>
+      </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );
