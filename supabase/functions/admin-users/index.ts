@@ -154,6 +154,11 @@ Deno.serve(async (req) => {
       if (targetId === callerId) {
         return json({ error: "You cannot demote yourself" }, 400);
       }
+      // Block demoting the hardcoded super-admin account.
+      const { data: targetUser } = await admin.auth.admin.getUserById(targetId);
+      if ((targetUser?.user?.email ?? "").toLowerCase() === "gpavancitizen@gmail.com") {
+        return json({ error: "Cannot demote the super-admin account" }, 400);
+      }
       const { error } = await admin
         .from("user_roles")
         .delete()
