@@ -19,7 +19,7 @@ const Results = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
-  const { isPro, refresh: refreshSub } = useSubscription();
+  const { refresh: refreshSub } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
   const data = location.state as TaxFormData | null;
   const [analysis, setAnalysis] = useState<TaxAnalysis | null>(null);
