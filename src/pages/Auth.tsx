@@ -34,6 +34,7 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [firstName, setFirstName] = useState("");
+  const [contribute, setContribute] = useState(true);
   const [busy, setBusy] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
 
@@ -63,7 +64,7 @@ const Auth = () => {
       return;
     }
     setBusy(true);
-    const { error } = await signUp(email, password, firstName);
+    const { error } = await signUp(email, password, firstName, contribute);
     setBusy(false);
     if (error) {
       toast({ title: "Sign up failed", description: error, variant: "destructive" });
@@ -166,6 +167,19 @@ const Auth = () => {
               <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
               <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
               <Input type="password" placeholder="Confirm password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass} onKeyDown={(e) => e.key === "Enter" && handleSignUp()} />
+
+              <label className="flex items-start gap-2.5 cursor-pointer group pt-1">
+                <input
+                  type="checkbox"
+                  checked={contribute}
+                  onChange={(e) => setContribute(e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 accent-primary cursor-pointer shrink-0"
+                />
+                <span className="text-[11px] font-mono leading-relaxed text-muted-foreground group-hover:text-foreground transition-colors">
+                  Contribute anonymised metadata to PositionIQ's comparable outcomes dataset. No position content is stored — only jurisdiction, tax type, and risk score. Helps build benchmarks for all users.
+                </span>
+              </label>
+
               <button onClick={handleSignUp} disabled={busy} className={btnClass}>
                 {busy ? "Creating…" : "Create Account"}
               </button>
