@@ -23,7 +23,6 @@ interface SubscriptionCtx {
 const Ctx = createContext<SubscriptionCtx | undefined>(undefined);
 
 const FREE_LIMIT = 3;
-const SUPER_USER_EMAIL = "gpavancitizen@gmail.com";
 
 function currentMonth(): string {
   const now = new Date();
@@ -92,14 +91,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [user, refresh]);
 
-  const isSuperUser = (user?.email ?? "").toLowerCase() === SUPER_USER_EMAIL;
-
   const isPro =
-    isSuperUser ||
-    (!!subscription &&
-      ["active", "trialing"].includes(subscription.status) &&
-      (!subscription.current_period_end ||
-        new Date(subscription.current_period_end) > new Date()));
+    !!subscription &&
+    ["active", "trialing"].includes(subscription.status) &&
+    (!subscription.current_period_end ||
+      new Date(subscription.current_period_end) > new Date());
 
   return (
     <Ctx.Provider

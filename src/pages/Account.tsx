@@ -160,13 +160,6 @@ const Account = () => {
                 </p>
               </div>
             </div>
-          ) : isPro ? (
-            <div className="pt-5 border-t border-border">
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
-                Status
-              </p>
-              <p className="text-sm font-mono text-foreground">Complimentary · unlimited</p>
-            </div>
           ) : (
             <div className="pt-5 border-t border-border">
               <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
@@ -212,17 +205,6 @@ const Account = () => {
           </section>
         )}
 
-        {/* Complimentary Pro (super-admin) — no Paddle subscription to manage */}
-        {isPro && !subscription && (
-          <section className="border border-border bg-card p-6">
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
-              Complimentary access
-            </p>
-            <p className="text-sm font-sans text-foreground/80 leading-relaxed">
-              Your account has permanent Pro access — no billing required.
-            </p>
-          </section>
-        )}
       </main>
       <AppFooter />
     </div>
