@@ -47,6 +47,39 @@ export type Database = {
         }
         Relationships: []
       }
+      intelligence_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          changes: Json | null
+          created_at: string
+          id: string
+          intelligence_id: string | null
+          jurisdiction: string | null
+          topic: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          changes?: Json | null
+          created_at?: string
+          id?: string
+          intelligence_id?: string | null
+          jurisdiction?: string | null
+          topic?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          changes?: Json | null
+          created_at?: string
+          id?: string
+          intelligence_id?: string | null
+          jurisdiction?: string | null
+          topic?: string | null
+        }
+        Relationships: []
+      }
       jurisdiction_intelligence: {
         Row: {
           created_at: string
