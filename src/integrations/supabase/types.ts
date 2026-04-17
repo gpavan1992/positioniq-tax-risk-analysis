@@ -14,24 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      anonymous_usage: {
-        Row: {
-          count: number
-          fingerprint: string
-          updated_at: string
-        }
-        Insert: {
-          count?: number
-          fingerprint: string
-          updated_at?: string
-        }
-        Update: {
-          count?: number
-          fingerprint?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       monthly_usage: {
         Row: {
           count: number
