@@ -106,10 +106,13 @@ const AdminIntelligence = () => {
         return;
       }
     } else {
-      const patch = { ...draft };
-      delete patch.dirty;
-      delete patch.isNew;
-      delete patch.id;
+      const patch: Partial<IntelRow> = {};
+      if (draft.jurisdiction !== undefined) patch.jurisdiction = draft.jurisdiction;
+      if (draft.topic !== undefined) patch.topic = draft.topic;
+      if (draft.severity !== undefined) patch.severity = draft.severity;
+      if (draft.description !== undefined) patch.description = draft.description;
+      if (draft.source !== undefined) patch.source = draft.source;
+      if (draft.display_order !== undefined) patch.display_order = draft.display_order;
       const { error } = await supabase
         .from("jurisdiction_intelligence")
         .update(patch)
