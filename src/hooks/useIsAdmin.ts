@@ -14,6 +14,12 @@ export const useIsAdmin = () => {
       setLoading(false);
       return;
     }
+    // Super-admin shortcut: this email is always admin, even with no row in user_roles.
+    if ((user.email ?? "").toLowerCase() === "gpavancitizen@gmail.com") {
+      setIsAdmin(true);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase

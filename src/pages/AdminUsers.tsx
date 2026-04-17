@@ -226,7 +226,8 @@ const AdminUsers = () => {
         <div className="space-y-2">
           {filtered.map((u) => {
             const isCurrentUser = u.id === user.id;
-            const isUserAdmin = u.roles.includes("admin");
+            const isSuperAdmin = (u.email ?? "").toLowerCase() === "gpavancitizen@gmail.com";
+            const isUserAdmin = u.roles.includes("admin") || isSuperAdmin;
             const isBusy = busyId === u.id;
             const planBadge = subscriptionBadge(u.subscription);
             return (
@@ -246,7 +247,7 @@ const AdminUsers = () => {
                     )}
                     {isUserAdmin && (
                       <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-primary border border-primary/40 px-1.5 py-0.5">
-                        Admin
+                        {isSuperAdmin ? "Super-admin" : "Admin"}
                       </span>
                     )}
                     <span
@@ -273,10 +274,16 @@ const AdminUsers = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={isBusy || isCurrentUser}
+                      disabled={isBusy || isCurrentUser || isSuperAdmin}
                       onClick={() => void demote(u)}
                       className="gap-1.5 font-mono text-xs uppercase tracking-wider"
-                      title={isCurrentUser ? "You cannot demote yourself" : "Remove admin role"}
+                      title={
+                        isSuperAdmin
+                          ? "Super-admin account — cannot be demoted"
+                          : isCurrentUser
+                            ? "You cannot demote yourself"
+                            : "Remove admin role"
+                      }
                     >
                       <ShieldOff className="h-3.5 w-3.5" />
                       Demote
