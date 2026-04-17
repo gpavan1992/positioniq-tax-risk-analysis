@@ -48,13 +48,7 @@ const Account = () => {
         throw new Error("Please allow pop-ups to open the billing portal.");
       }
 
-      try {
-        portalWindow.opener = null;
-      } catch {
-        // Ignore browsers that prevent setting opener.
-      }
-
-      portalWindow.location.replace(data.url);
+      portalWindow.location.href = data.url;
       portalWindow.focus();
     } catch (e: any) {
       portalWindow?.close();
