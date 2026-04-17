@@ -91,11 +91,15 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [user, refresh]);
 
+  const isSuperUser =
+    (user?.email ?? "").toLowerCase() === "gpavancitizen@gmail.com";
+
   const isPro =
-    !!subscription &&
-    ["active", "trialing"].includes(subscription.status) &&
-    (!subscription.current_period_end ||
-      new Date(subscription.current_period_end) > new Date());
+    isSuperUser ||
+    (!!subscription &&
+      ["active", "trialing"].includes(subscription.status) &&
+      (!subscription.current_period_end ||
+        new Date(subscription.current_period_end) > new Date()));
 
   return (
     <Ctx.Provider

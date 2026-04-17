@@ -28,7 +28,13 @@ interface AdminUserRow {
   subscription: SubscriptionInfo | null;
 }
 
-const subscriptionBadge = (sub: SubscriptionInfo | null) => {
+const subscriptionBadge = (sub: SubscriptionInfo | null, isSuperAdmin = false) => {
+  if (isSuperAdmin) {
+    return {
+      label: "Pro · Super",
+      className: "text-primary border-primary/40",
+    };
+  }
   if (!sub) {
     return {
       label: "Free",
@@ -229,7 +235,7 @@ const AdminUsers = () => {
             const isSuperAdmin = (u.email ?? "").toLowerCase() === "gpavancitizen@gmail.com";
             const isUserAdmin = u.roles.includes("admin") || isSuperAdmin;
             const isBusy = busyId === u.id;
-            const planBadge = subscriptionBadge(u.subscription);
+            const planBadge = subscriptionBadge(u.subscription, isSuperAdmin);
             return (
               <div
                 key={u.id}
