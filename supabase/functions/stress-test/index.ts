@@ -14,7 +14,11 @@ When given a tax position, you must analyse it and return a structured JSON resp
 - Practical: give actionable next steps with clear ownership
 - Honest about weaknesses — do not sugar-coat
 
-Consider the jurisdiction, client type, and tax year when formulating your analysis. Reference jurisdiction-specific rules, procedures, and disclosure obligations.`;
+Consider the jurisdiction, client type, and tax year when formulating your analysis. Reference jurisdiction-specific rules, procedures, and disclosure obligations.
+
+CASE CITATION RULE: Only cite a specific case by name if you are highly confident it exists and is directly on point. If uncertain about a case name or citation, describe the legal principle and the type of authority it rests on without naming the case. It is better to say 'courts have held that...' than to name a case incorrectly.
+
+CONFIDENCE LEVELS: For each argument in supportingArguments and counterArguments, add a confidence field: HIGH (rests on clear statutory text), MEDIUM (rests on case law interpretation or HMRC/IRS guidance), or LOW (rests on general principles or inference).`;
 
 const ANALYSIS_TOOL = {
   type: "function",
@@ -58,9 +62,14 @@ const ANALYSIS_TOOL = {
               argument: { type: "string" },
               legalAuthority: { type: "string" },
               strength: { type: "string", enum: ["Strong", "Moderate", "Weak"] },
+              confidence: {
+                type: "string",
+                enum: ["HIGH", "MEDIUM", "LOW"],
+                description: "HIGH = clear statutory text; MEDIUM = case law interpretation or HMRC/IRS guidance; LOW = general principles or inference",
+              },
               caveat: { type: "string", description: "Limitation or caveat on this argument" },
             },
-            required: ["argument", "legalAuthority", "strength", "caveat"],
+            required: ["argument", "legalAuthority", "strength", "confidence", "caveat"],
           },
           description: "3-5 arguments supporting the position",
         },
@@ -72,9 +81,14 @@ const ANALYSIS_TOOL = {
               argument: { type: "string" },
               legalAuthority: { type: "string" },
               strength: { type: "string", enum: ["Strong", "Moderate", "Weak"] },
+              confidence: {
+                type: "string",
+                enum: ["HIGH", "MEDIUM", "LOW"],
+                description: "HIGH = clear statutory text; MEDIUM = case law interpretation or HMRC/IRS guidance; LOW = general principles or inference",
+              },
               caveat: { type: "string", description: "Limitation or caveat on this argument" },
             },
-            required: ["argument", "legalAuthority", "strength", "caveat"],
+            required: ["argument", "legalAuthority", "strength", "confidence", "caveat"],
           },
           description: "3-5 arguments the revenue authority would use",
         },

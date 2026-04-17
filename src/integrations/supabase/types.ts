@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      analysis_feedback: {
+        Row: {
+          analysis_id: string | null
+          created_at: string
+          feedback: string
+          id: string
+          section: string
+          user_id: string
+        }
+        Insert: {
+          analysis_id?: string | null
+          created_at?: string
+          feedback: string
+          id?: string
+          section: string
+          user_id: string
+        }
+        Update: {
+          analysis_id?: string | null
+          created_at?: string
+          feedback?: string
+          id?: string
+          section?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       comparable_outcomes: {
         Row: {
           client_type: string | null

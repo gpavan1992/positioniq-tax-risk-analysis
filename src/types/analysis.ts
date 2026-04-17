@@ -12,12 +12,14 @@ export interface TaxAnalysis {
     argument: string;
     legalAuthority: string;
     strength: "Strong" | "Moderate" | "Weak";
+    confidence?: "HIGH" | "MEDIUM" | "LOW";
     caveat: string;
   }[];
   counterArguments: {
     argument: string;
     legalAuthority: string;
     strength: "Strong" | "Moderate" | "Weak";
+    confidence?: "HIGH" | "MEDIUM" | "LOW";
     caveat: string;
   }[];
   analogousCases: {

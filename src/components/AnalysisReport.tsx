@@ -16,6 +16,7 @@ import type { StrengtheningPlan } from "@/types/strengthening";
 import ComparablePositions from "@/components/ComparablePositions";
 import { JurisdictionIntelligencePanel } from "@/components/JurisdictionIntelligence";
 import { inferTaxType } from "@/lib/inferTaxType";
+import ProfessionalReviewBanner from "@/components/ProfessionalReviewBanner";
 
 interface Props {
   analysis: TaxAnalysis;
@@ -85,14 +86,27 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   </h3>
 );
 
+const confidenceColor = (c: string) => {
+  if (c === "HIGH") return "text-sage border-sage/30";
+  if (c === "MEDIUM") return "text-amber-600 border-amber-500/40";
+  return "text-muted-foreground border-border";
+};
+
 /* ── Argument card ── */
-const ArgumentCard = ({ a }: { a: { argument: string; legalAuthority: string; strength: string; caveat?: string } }) => (
+const ArgumentCard = ({ a }: { a: { argument: string; legalAuthority: string; strength: string; confidence?: string; caveat?: string } }) => (
   <div className="border border-border p-4 space-y-2 page-break-inside-avoid">
     <div className="flex items-start justify-between gap-3">
       <p className="text-sm font-sans text-foreground leading-relaxed flex-1">{a.argument}</p>
-      <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border shrink-0 ${strengthColor(a.strength)}`}>
-        {a.strength}
-      </span>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border ${strengthColor(a.strength)}`}>
+          {a.strength}
+        </span>
+        {a.confidence && (
+          <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border ${confidenceColor(a.confidence)}`}>
+            {a.confidence}
+          </span>
+        )}
+      </div>
     </div>
     <p className="text-xs font-mono text-muted-foreground">
       <span className="text-foreground/60">Authority:</span> {a.legalAuthority}
@@ -649,6 +663,8 @@ const AnalysisReport = ({
           </div>
         </div>
       </AnimateIn>
+
+      <ProfessionalReviewBanner analysisId={analysisId} />
     </div>
   );
 };
