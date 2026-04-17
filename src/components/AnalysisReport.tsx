@@ -442,12 +442,38 @@ const AnalysisReport = ({
             >
               &#9660; Authority's Case
             </button>
+            <button
+              type="button"
+              onClick={() => setArgTab("strengthen")}
+              className={`flex-1 py-3 text-xs font-mono uppercase tracking-[0.15em] transition-colors flex items-center justify-center gap-1.5 ${
+                argTab === "strengthen"
+                  ? "text-primary border-b border-primary -mb-px"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Sparkles className="h-3 w-3" />
+              Strengthen This Position
+              {isPro && strengthLoading && (
+                <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              )}
+            </button>
           </div>
-          <div className="p-5 space-y-3">
-            {(argTab === "for" ? analysis.supportingArguments : analysis.counterArguments).map((a, i) => (
-              <ArgumentCard key={i} a={a} />
-            ))}
-          </div>
+          {argTab === "strengthen" ? (
+            <StrengtheningTab
+              isPro={isPro}
+              loading={strengthLoading}
+              error={strengthError}
+              plan={strengthening}
+              originalScore={analysis.riskScore}
+              onUpgrade={() => showUpgrade("Position Strengthening is a Pro feature")}
+            />
+          ) : (
+            <div className="p-5 space-y-3">
+              {(argTab === "for" ? analysis.supportingArguments : analysis.counterArguments).map((a, i) => (
+                <ArgumentCard key={i} a={a} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Print: both stacked */}
