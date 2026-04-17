@@ -110,12 +110,20 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
                   Billing &amp; Plan
                 </button>
                 {isAdmin && (
-                  <button
-                    onClick={() => { setDropdownOpen(false); navigate("/admin/intelligence"); }}
-                    className="w-full text-left px-4 py-2.5 text-xs font-mono text-foreground hover:bg-secondary/50 transition-colors"
-                  >
-                    Admin · Intelligence
-                  </button>
+                  <>
+                    <button
+                      onClick={() => { setDropdownOpen(false); navigate("/admin/intelligence"); }}
+                      className="w-full text-left px-4 py-2.5 text-xs font-mono text-foreground hover:bg-secondary/50 transition-colors"
+                    >
+                      Admin · Intelligence
+                    </button>
+                    <button
+                      onClick={() => { setDropdownOpen(false); navigate("/admin/users"); }}
+                      className="w-full text-left px-4 py-2.5 text-xs font-mono text-foreground hover:bg-secondary/50 transition-colors"
+                    >
+                      Admin · Users
+                    </button>
+                  </>
                 )}
                 <div className="border-t border-border" />
                 <button
