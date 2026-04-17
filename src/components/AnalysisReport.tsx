@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles, Info } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles } from "lucide-react";
+import { ConfidenceLegend } from "@/components/ConfidenceLegend";
 import { generatePDF } from "@/lib/generatePDF";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -519,52 +519,7 @@ const AnalysisReport = ({
                 <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
               )}
             </button>
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="What do confidence levels mean?"
-                  className="px-3 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors border-l border-border"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="end"
-                side="bottom"
-                className="w-72 p-4 text-xs font-sans"
-              >
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">
-                  Confidence Levels
-                </p>
-                <ul className="space-y-2.5">
-                  <li className="flex gap-2.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-sage border-sage/30 h-fit shrink-0">
-                      HIGH
-                    </span>
-                    <span className="text-foreground/80 leading-relaxed">
-                      Settled law or clear statutory authority directly on point.
-                    </span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-amber-600 border-amber-500/40 h-fit shrink-0">
-                      MEDIUM
-                    </span>
-                    <span className="text-foreground/80 leading-relaxed">
-                      Reasoned position supported by analogous authority — open to challenge.
-                    </span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-destructive border-destructive/30 h-fit shrink-0">
-                      LOW
-                    </span>
-                    <span className="text-foreground/80 leading-relaxed">
-                      Novel, unsettled, or relies on facts that may not survive scrutiny.
-                    </span>
-                  </li>
-                </ul>
-              </PopoverContent>
-            </Popover>
+            <ConfidenceLegend className="px-3 border-l border-border" />
           </div>
           {argTab === "strengthen" ? (
             <StrengtheningTab
@@ -627,52 +582,7 @@ const AnalysisReport = ({
             <h3 className="text-xl sm:text-2xl font-serif font-semibold text-foreground">
               Analogous Cases
             </h3>
-            <Popover>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="What do confidence levels mean?"
-                  className="mt-1 p-1 -mr-1 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors no-print"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="end"
-                side="bottom"
-                className="w-72 p-4 text-xs font-sans"
-              >
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">
-                  Confidence Levels
-                </p>
-                <ul className="space-y-2.5">
-                  <li className="flex gap-2.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-sage border-sage/30 h-fit shrink-0">
-                      HIGH
-                    </span>
-                    <span className="text-foreground/80 leading-relaxed">
-                      Settled law or clear statutory authority directly on point.
-                    </span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-amber-600 border-amber-500/40 h-fit shrink-0">
-                      MEDIUM
-                    </span>
-                    <span className="text-foreground/80 leading-relaxed">
-                      Reasoned position supported by analogous authority — open to challenge.
-                    </span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-destructive border-destructive/30 h-fit shrink-0">
-                      LOW
-                    </span>
-                    <span className="text-foreground/80 leading-relaxed">
-                      Novel, unsettled, or relies on facts that may not survive scrutiny.
-                    </span>
-                  </li>
-                </ul>
-              </PopoverContent>
-            </Popover>
+            <ConfidenceLegend className="mt-1 -mr-1" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {analysis.analogousCases.map((c, i) => (
