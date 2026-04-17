@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -28,8 +28,9 @@ const TESTIMONIALS = [
 const Auth = () => {
   const { signIn, signUp, resetPassword, user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const [tab, setTab] = useState<Tab>("signin");
+  const [tab, setTab] = useState<Tab>(searchParams.get("tab") === "signup" ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -100,7 +101,8 @@ const Auth = () => {
     "w-full font-mono text-xs uppercase tracking-[0.15em] border border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-colors h-10 disabled:opacity-50 rounded-md";
 
   return (
-    <div className="min-h-screen flex flex-row bg-background">
+    <div className="min-h-screen flex flex-col bg-background">
+      <div className="flex-1 flex flex-row">
       {/* LEFT COLUMN — Form */}
       <div className="w-full md:w-1/2 flex flex-col items-center justify-center px-6 py-12 bg-card">
         <div className="w-full max-w-sm space-y-6">
