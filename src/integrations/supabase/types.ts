@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      comparable_outcomes: {
+        Row: {
+          client_type: string | null
+          created_at: string
+          critical_weakness: string | null
+          id: string
+          jurisdiction: string
+          risk_level: string
+          risk_score: number
+          tax_type: string
+        }
+        Insert: {
+          client_type?: string | null
+          created_at?: string
+          critical_weakness?: string | null
+          id?: string
+          jurisdiction: string
+          risk_level: string
+          risk_score: number
+          tax_type: string
+        }
+        Update: {
+          client_type?: string | null
+          created_at?: string
+          critical_weakness?: string | null
+          id?: string
+          jurisdiction?: string
+          risk_level?: string
+          risk_score?: number
+          tax_type?: string
+        }
+        Relationships: []
+      }
       monthly_usage: {
         Row: {
           count: number
@@ -40,16 +73,19 @@ export type Database = {
       }
       profiles: {
         Row: {
+          contribute_metadata: boolean
           created_at: string
           first_name: string | null
           id: string
         }
         Insert: {
+          contribute_metadata?: boolean
           created_at?: string
           first_name?: string | null
           id: string
         }
         Update: {
+          contribute_metadata?: boolean
           created_at?: string
           first_name?: string | null
           id?: string
