@@ -1,0 +1,1 @@
+drop table if exists public.anonymous_usage cascade;

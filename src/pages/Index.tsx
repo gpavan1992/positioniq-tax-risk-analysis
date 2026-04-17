@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Lock } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -16,6 +17,9 @@ import { AppHeader, AppFooter } from "@/components/AppShell";
 import DocumentUpload from "@/components/DocumentUpload";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 
 const MIN_POSITION_LENGTH = 50;
 
@@ -24,6 +28,9 @@ const clientTypes = ["Corporate", "Individual", "Partnership"];
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { isPro } = useSubscription();
+  const { show: showUpgrade } = useUpgradeModal();
   const [form, setForm] = useState<TaxFormData>({
     jurisdiction: "",
     clientType: "",
@@ -34,6 +41,13 @@ const Index = () => {
   const [inputMode, setInputMode] = useState<"describe" | "upload">("describe");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
+
+  // Require login to use the app
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/auth", { replace: true });
+    }
+  }, [user, authLoading, navigate]);
 
   const isValid =
     inputMode === "describe"
@@ -77,12 +91,15 @@ const Index = () => {
     setUploadedFile(null);
   };
 
+  if (authLoading || !user) {
+    return <div className="min-h-screen bg-background" />;
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AppHeader maxW="max-w-4xl" />
 
       <main className="max-w-4xl mx-auto w-full px-6 py-10 sm:py-14 flex-1">
-        {/* Hero */}
         <div className="mb-8">
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif font-semibold text-foreground mb-3 leading-tight">
             Analyse a Tax Position
@@ -93,7 +110,6 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Sample scenarios */}
         <div className="mb-8">
           <p className="text-[10px] text-muted-foreground mb-2.5 font-mono uppercase tracking-[0.25em]">
             Sample Scenarios
@@ -114,7 +130,6 @@ const Index = () => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Metadata row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="jurisdiction" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
@@ -169,32 +184,54 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Input mode toggle */}
           <div className="space-y-1.5">
             <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
               Tax Position Input
             </Label>
             <div className="flex h-10">
-              {(["upload", "describe"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setInputMode(mode)}
-                  className={`flex-1 text-xs font-mono transition-colors duration-100 border-b-2 ${
-                    inputMode === mode
-                      ? "text-primary border-b-primary"
-                      : "text-muted-foreground border-b-transparent hover:text-foreground"
-                  }`}
-                >
-                  {mode === "upload" ? "Upload Document" : "Describe Position"}
-                </button>
-              ))}
+              {(["upload", "describe"] as const).map((mode) => {
+                const isLocked = mode === "upload" && !isPro;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => {
+                      if (isLocked) {
+                        showUpgrade("Document upload is a Pro feature");
+                        return;
+                      }
+                      setInputMode(mode);
+                    }}
+                    className={`flex-1 text-xs font-mono transition-colors duration-100 border-b-2 flex items-center justify-center gap-1.5 ${
+                      inputMode === mode && !isLocked
+                        ? "text-primary border-b-primary"
+                        : "text-muted-foreground border-b-transparent hover:text-foreground"
+                    }`}
+                  >
+                    {mode === "upload" ? "Upload Document" : "Describe Position"}
+                    {isLocked && <Lock className="h-3 w-3" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Upload or textarea based on mode */}
-          {inputMode === "upload" ? (
+          {inputMode === "upload" && isPro ? (
             <DocumentUpload file={uploadedFile} onFileChange={setUploadedFile} />
+          ) : inputMode === "upload" && !isPro ? (
+            <button
+              type="button"
+              onClick={() => showUpgrade("Document upload is a Pro feature")}
+              className="w-full flex flex-col items-center justify-center gap-2 py-10 border-2 border-dashed border-border bg-muted/30 rounded-md cursor-pointer hover:border-primary/40 transition-colors"
+            >
+              <Lock className="w-6 h-6 text-muted-foreground" />
+              <p className="text-sm font-sans text-foreground">
+                Pro feature — <span className="text-primary font-medium">upgrade to upload documents</span>
+              </p>
+              <p className="text-[11px] font-mono text-muted-foreground">
+                PDF, Word, or text files · Max 10 MB
+              </p>
+            </button>
           ) : (
             <div className="space-y-1.5">
               <p className="text-xs font-sans text-muted-foreground">
@@ -216,7 +253,6 @@ const Index = () => {
             </div>
           )}
 
-          {/* Additional context */}
           <div className="space-y-1.5">
             <Label htmlFor="additionalContext" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
               Additional Context{" "}
