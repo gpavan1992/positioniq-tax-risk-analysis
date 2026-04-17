@@ -68,3 +68,51 @@ export const ConfidenceLegend = ({
 );
 
 export default ConfidenceLegend;
+
+interface PrintConfidenceLegendProps {
+  className?: string;
+}
+
+/**
+ * Static, always-visible version of the confidence legend for printed/PDF
+ * output. Uses the `print-only` utility so it does not appear on screen
+ * (the interactive `<ConfidenceLegend />` popover is used there instead).
+ */
+export const PrintConfidenceLegend = ({ className }: PrintConfidenceLegendProps) => (
+  <div
+    className={cn(
+      "hidden print:block border border-border bg-muted/20 p-3 mb-4",
+      className,
+    )}
+  >
+    <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+      Confidence Levels
+    </p>
+    <ul className="space-y-1.5 text-[11px] font-sans">
+      <li className="flex gap-2">
+        <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 border text-sage border-sage/30 h-fit shrink-0">
+          HIGH
+        </span>
+        <span className="text-foreground/80 leading-snug">
+          Settled law or clear statutory authority directly on point.
+        </span>
+      </li>
+      <li className="flex gap-2">
+        <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 border text-amber-600 border-amber-500/40 h-fit shrink-0">
+          MEDIUM
+        </span>
+        <span className="text-foreground/80 leading-snug">
+          Reasoned position supported by analogous authority — open to challenge.
+        </span>
+      </li>
+      <li className="flex gap-2">
+        <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 border text-destructive border-destructive/30 h-fit shrink-0">
+          LOW
+        </span>
+        <span className="text-foreground/80 leading-snug">
+          Novel, unsettled, or relies on facts that may not survive scrutiny.
+        </span>
+      </li>
+    </ul>
+  </div>
+);

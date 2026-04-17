@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles } from "lucide-react";
-import { ConfidenceLegend } from "@/components/ConfidenceLegend";
+import { ConfidenceLegend, PrintConfidenceLegend } from "@/components/ConfidenceLegend";
 import { generatePDF } from "@/lib/generatePDF";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -543,12 +543,14 @@ const AnalysisReport = ({
         <div className="hidden print-args-for">
           <section className="bg-card border border-border p-5 mb-6">
             <SectionLabel>Arguments Supporting the Position</SectionLabel>
+            <PrintConfidenceLegend />
             <div className="space-y-3">
               {analysis.supportingArguments.map((a, i) => <ArgumentCard key={i} a={a} />)}
             </div>
           </section>
           <section className="bg-card border border-border p-5">
             <SectionLabel>Revenue Authority Counterarguments</SectionLabel>
+            <PrintConfidenceLegend />
             <div className="space-y-3">
               {analysis.counterArguments.map((a, i) => <ArgumentCard key={i} a={a} />)}
             </div>
