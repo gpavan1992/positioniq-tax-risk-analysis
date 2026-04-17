@@ -36,14 +36,28 @@ const Account = () => {
   }, [authLoading, user, navigate]);
 
   const openPortal = async () => {
+    const portalWindow = window.open("about:blank", "_blank");
     setPortalLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("get-customer-portal");
       if (error || !data?.url) {
         throw new Error(data?.error || error?.message || "Could not open billing portal");
       }
-      window.open(data.url, "_blank", "noopener,noreferrer");
+
+      if (!portalWindow) {
+        throw new Error("Please allow pop-ups to open the billing portal.");
+      }
+
+      try {
+        portalWindow.opener = null;
+      } catch {
+        // Ignore browsers that prevent setting opener.
+      }
+
+      portalWindow.location.replace(data.url);
+      portalWindow.focus();
     } catch (e: any) {
+      portalWindow?.close();
       toast({
         title: "Couldn't open billing portal",
         description: e?.message || "Please try again shortly.",
