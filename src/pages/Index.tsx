@@ -15,6 +15,7 @@ import {
 import { sampleScenarios, type TaxFormData } from "@/data/sampleScenarios";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import DocumentUpload from "@/components/DocumentUpload";
+import JurisdictionIntelligence, { IntelligenceToggle } from "@/components/JurisdictionIntelligence";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -41,6 +42,7 @@ const Index = () => {
   const [inputMode, setInputMode] = useState<"describe" | "upload">("describe");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
+  const [intelOpen, setIntelOpen] = useState(false);
 
   // Require login to use the app
   useEffect(() => {
@@ -132,9 +134,16 @@ const Index = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="jurisdiction" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                Jurisdiction
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="jurisdiction" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                  Jurisdiction
+                </Label>
+                <IntelligenceToggle
+                  open={intelOpen}
+                  onClick={() => setIntelOpen((o) => !o)}
+                  disabled={!form.jurisdiction}
+                />
+              </div>
               <Select
                 value={form.jurisdiction}
                 onValueChange={(v) => setForm((f) => ({ ...f, jurisdiction: v }))}
@@ -183,6 +192,8 @@ const Index = () => {
               />
             </div>
           </div>
+
+          <JurisdictionIntelligence jurisdiction={form.jurisdiction} open={intelOpen && !!form.jurisdiction} />
 
           <div className="space-y-1.5">
             <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
