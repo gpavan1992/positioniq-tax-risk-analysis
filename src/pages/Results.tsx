@@ -5,33 +5,40 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { useAnalysisGating } from "@/hooks/useAnalysisGating";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
+import { getPaddleEnv } from "@/lib/paddle";
 import type { TaxFormData } from "@/data/sampleScenarios";
 import type { TaxAnalysis } from "@/types/analysis";
 import CinematicLoading from "@/components/CinematicLoading";
 import AnalysisReport from "@/components/AnalysisReport";
-import SaveBanner from "@/components/SaveBanner";
-import AuthGate from "@/components/AuthGate";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const Results = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
-  const { showGate, increment } = useAnalysisGating();
+  const { user, loading: authLoading } = useAuth();
+  const { isPro, refresh: refreshSub, monthlyLimit } = useSubscription();
+  const { show: showUpgrade } = useUpgradeModal();
   const data = location.state as TaxFormData | null;
   const [analysis, setAnalysis] = useState<TaxAnalysis | null>(null);
   const [analysisReady, setAnalysisReady] = useState(false);
   const [autoSaved, setAutoSaved] = useState(false);
   const [showLoading, setShowLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [postUsageCount, setPostUsageCount] = useState<number | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      navigate("/auth", { replace: true });
+      return;
+    }
     if (!data) return;
-    if (showGate) return; // gated
     runAnalysis();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, authLoading]);
 
   const runAnalysis = async () => {
     setShowLoading(true);
@@ -39,6 +46,39 @@ const Results = () => {
     setError(null);
 
     try {
+      // Server-side gate first — increments usage counter for free users,
+      // returns 403 if the monthly limit is reached.
+      const env = getPaddleEnv();
+      const { data: usageData, error: usageErr } = await supabase.functions.invoke(
+        "increment-usage",
+        { body: {}, method: "POST" } as any
+      ).catch((e) => ({ data: null, error: e }));
+
+      // The functions client returns non-2xx responses as errors but with body in context.
+      // Handle the 403 case gracefully.
+      if (usageErr) {
+        // Re-fetch subscription/usage so the modal & header counter reflect reality
+        await refreshSub();
+        const msg =
+          (usageData as any)?.reason === "free_limit_reached"
+            ? "free_limit_reached"
+            : (usageErr as any)?.context?.body?.reason || "free_limit_reached";
+
+        if (msg === "free_limit_reached") {
+          showUpgrade("You've used all 3 free analyses this month");
+          setShowLoading(false);
+          setError(
+            `You've used your ${monthlyLimit} free analyses this month. Upgrade to Pro for unlimited analyses.`
+          );
+          return;
+        }
+        throw new Error("Couldn't verify your usage. Please try again.");
+      }
+
+      if (usageData && typeof usageData === "object" && "count" in usageData) {
+        setPostUsageCount((usageData as any).count);
+      }
+
       const { data: result, error: fnError } = await supabase.functions.invoke(
         "stress-test",
         { body: data }
@@ -59,49 +99,45 @@ const Results = () => {
         throw new Error(msg);
       }
 
-      if (result?.error) {
-        throw new Error(result.error);
-      }
+      if (result?.error) throw new Error(result.error);
 
       setAnalysis(result as TaxAnalysis);
       setAnalysisReady(true);
 
-      // Increment anonymous counter
-      increment();
+      // Refresh header counter
+      refreshSub();
 
-      // Auto-save if signed in
-      if (user) {
-        const label = `${data!.jurisdiction} ${data!.clientType} — ${data!.taxYear || "undated"}`;
-        const { error: saveErr } = await supabase.from("saved_analyses").insert({
-          label,
-          jurisdiction: data!.jurisdiction,
-          client_type: data!.clientType,
-          tax_year: data!.taxYear,
-          tax_position: data!.taxPosition,
-          analysis_data: result as unknown as Json,
-          user_id: user.id,
-        });
-        if (!saveErr) setAutoSaved(true);
-      }
+      // Auto-save
+      const label = `${data!.jurisdiction} ${data!.clientType} — ${data!.taxYear || "undated"}`;
+      const { error: saveErr } = await supabase.from("saved_analyses").insert({
+        label,
+        jurisdiction: data!.jurisdiction,
+        client_type: data!.clientType,
+        tax_year: data!.taxYear,
+        tax_position: data!.taxPosition,
+        analysis_data: result as unknown as Json,
+        user_id: user!.id,
+      });
+      if (!saveErr) setAutoSaved(true);
     } catch (e: any) {
       const msg = e?.message || "An unexpected error occurred. Please try again.";
       setError(msg);
       setShowLoading(false);
-      toast({
-        title: "Analysis Failed",
-        description: msg,
-        variant: "destructive",
-      });
+      toast({ title: "Analysis Failed", description: msg, variant: "destructive" });
     }
   };
 
-  const handleTransitionComplete = useCallback(() => {
-    setShowLoading(false);
-  }, []);
+  const handleTransitionComplete = useCallback(() => setShowLoading(false), []);
 
-  // Show gate for anonymous users who've hit the limit
-  if (showGate && !user) {
-    return <AuthGate />;
+  const showLastFreeBanner =
+    !isPro &&
+    !showLoading &&
+    analysis &&
+    postUsageCount !== null &&
+    postUsageCount >= monthlyLimit;
+
+  if (authLoading || !user) {
+    return <div className="min-h-screen bg-background" />;
   }
 
   if (!data) {
@@ -155,12 +191,31 @@ const Results = () => {
         )}
 
         {analysis && !showLoading && (
-          <>
-            <AnalysisReport analysis={analysis} formData={data} onBack={() => navigate("/")} alreadySaved={autoSaved} />
-            {!user && <div className="mt-6"><SaveBanner /></div>}
-          </>
+          <AnalysisReport analysis={analysis} formData={data} onBack={() => navigate("/")} alreadySaved={autoSaved} />
         )}
       </main>
+
+      {showLastFreeBanner && (
+        <div className="bg-primary/10 border-t border-primary/30 no-print">
+          <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-serif font-semibold text-foreground">
+                You've used your last free analysis this month.
+              </p>
+              <p className="text-xs font-sans text-muted-foreground mt-1">
+                Upgrade to Pro for unlimited analyses, document upload, and email delivery.
+              </p>
+            </div>
+            <button
+              onClick={() => showUpgrade("Free monthly limit reached")}
+              className="shrink-0 h-10 px-6 bg-primary text-primary-foreground hover:bg-primary/90 font-sans text-xs uppercase tracking-[0.2em] transition-colors"
+            >
+              Upgrade to Pro →
+            </button>
+          </div>
+        </div>
+      )}
+
       {!showLoading && <AppFooter />}
     </div>
   );
