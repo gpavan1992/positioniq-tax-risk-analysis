@@ -8,13 +8,30 @@ const severityClass = (severity: string) => {
   return "text-muted-foreground";
 };
 
-const formatUpdated = (rows: { updated_at: string }[]) => {
+const latestUpdated = (rows: { updated_at: string }[]): Date | null => {
   const times = rows
     .map((r) => new Date(r.updated_at).getTime())
     .filter((t) => !Number.isNaN(t));
   if (times.length === 0) return null;
-  const latest = new Date(Math.max(...times));
-  return latest.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return new Date(Math.max(...times));
+};
+
+const formatUpdatedShort = (rows: { updated_at: string }[]) => {
+  const d = latestUpdated(rows);
+  return d ? d.toLocaleDateString(undefined, { month: "long", year: "numeric" }) : null;
+};
+
+const formatUpdatedFull = (rows: { updated_at: string }[]) => {
+  const d = latestUpdated(rows);
+  return d
+    ? d.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : undefined;
 };
 
 interface Props {
@@ -56,8 +73,11 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                 </div>
               ))}
             </div>
-            <p className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border">
-              Intelligence updated {formatUpdated(rows!) ?? "recently"}
+            <p
+              className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border cursor-help"
+              title={formatUpdatedFull(rows!)}
+            >
+              Intelligence updated {formatUpdatedShort(rows!) ?? "recently"}
             </p>
           </div>
         )}
@@ -119,8 +139,11 @@ export const JurisdictionIntelligencePanel = ({
           );
         })}
       </div>
-      <p className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border">
-        Intelligence updated {formatUpdated(rows) ?? "recently"}
+      <p
+        className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border cursor-help"
+        title={formatUpdatedFull(rows)}
+      >
+        Intelligence updated {formatUpdatedShort(rows) ?? "recently"}
       </p>
     </div>
   );
