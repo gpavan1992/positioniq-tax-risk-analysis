@@ -64,6 +64,7 @@ export type Database = {
           id: string
           jurisdiction: string | null
           label: string
+          strengthening_data: Json | null
           tax_position: string | null
           tax_year: string | null
           user_id: string | null
@@ -75,6 +76,7 @@ export type Database = {
           id?: string
           jurisdiction?: string | null
           label: string
+          strengthening_data?: Json | null
           tax_position?: string | null
           tax_year?: string | null
           user_id?: string | null
@@ -86,6 +88,7 @@ export type Database = {
           id?: string
           jurisdiction?: string | null
           label?: string
+          strengthening_data?: Json | null
           tax_position?: string | null
           tax_year?: string | null
           user_id?: string | null

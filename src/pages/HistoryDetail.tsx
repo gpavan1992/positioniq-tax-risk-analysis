@@ -8,6 +8,7 @@ import { AppHeader, AppFooter } from "@/components/AppShell";
 import AnalysisReport from "@/components/AnalysisReport";
 import type { TaxAnalysis } from "@/types/analysis";
 import type { TaxFormData } from "@/data/sampleScenarios";
+import type { StrengtheningPlan } from "@/types/strengthening";
 
 const HistoryDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -16,6 +17,7 @@ const HistoryDetail = () => {
   const { user, loading: authLoading } = useAuth();
   const [analysis, setAnalysis] = useState<TaxAnalysis | null>(null);
   const [formData, setFormData] = useState<TaxFormData | null>(null);
+  const [strengthening, setStrengthening] = useState<StrengtheningPlan | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,6 +41,9 @@ const HistoryDetail = () => {
       }
 
       setAnalysis(data.analysis_data as unknown as TaxAnalysis);
+      setStrengthening(
+        (data.strengthening_data as unknown as StrengtheningPlan | null) ?? null
+      );
       setFormData({
         jurisdiction: data.jurisdiction || "",
         clientType: data.client_type || "",
@@ -78,6 +83,9 @@ const HistoryDetail = () => {
             analysis={analysis}
             formData={formData}
             onBack={() => navigate("/history")}
+            alreadySaved
+            analysisId={id ?? null}
+            initialStrengthening={strengthening}
           />
         )}
       </main>

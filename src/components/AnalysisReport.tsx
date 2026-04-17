@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, Printer, Bookmark, Check, Archive, Mail, Lock } from "lucide-react";
+import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles } from "lucide-react";
 import { generatePDF } from "@/lib/generatePDF";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -8,14 +8,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 import { Button } from "@/components/ui/button";
+import { StrengtheningTab } from "@/components/StrengtheningTab";
 import type { TaxAnalysis } from "@/types/analysis";
 import type { TaxFormData } from "@/data/sampleScenarios";
 import type { Json } from "@/integrations/supabase/types";
+import type { StrengtheningPlan } from "@/types/strengthening";
 
 interface Props {
   analysis: TaxAnalysis;
   formData: TaxFormData;
   onBack: () => void;
+  analysisId?: string | null;
+  initialStrengthening?: StrengtheningPlan | null;
 }
 
 /* ── Colour helpers ── */
@@ -112,16 +116,99 @@ const OutcomeColumn = ({ pct, label, sublabel, color, delay }: { pct: number; la
 
 /* ── Main component ── */
 
-const AnalysisReport = ({ analysis, formData, onBack, alreadySaved = false }: Props & { alreadySaved?: boolean }) => {
-  const [argTab, setArgTab] = useState<"for" | "against">("for");
+const AnalysisReport = ({
+  analysis,
+  formData,
+  onBack,
+  alreadySaved = false,
+  analysisId = null,
+  initialStrengthening = null,
+}: Props & { alreadySaved?: boolean }) => {
+  type ArgTab = "for" | "against" | "strengthen";
+  const [argTab, setArgTab] = useState<ArgTab>("for");
   const [saved, setSaved] = useState(alreadySaved);
   const [saving, setSaving] = useState(false);
   const [emailing, setEmailing] = useState(false);
+  const [strengthening, setStrengthening] = useState<StrengtheningPlan | null>(
+    initialStrengthening,
+  );
+  const [strengthLoading, setStrengthLoading] = useState(false);
+  const [strengthError, setStrengthError] = useState<string | null>(null);
+  const persistedRef = useRef(false);
   const { toast } = useToast();
   const { user } = useAuth();
   const { isPro } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
   const navigate = useNavigate();
+
+  // Background strengthening pass (Pro only). Skip if we already have a plan.
+  useEffect(() => {
+    if (!isPro) return;
+    if (strengthening) return;
+    if (!analysis?.criticalWeaknesses?.length) return;
+
+    let cancelled = false;
+    setStrengthLoading(true);
+    setStrengthError(null);
+
+    (async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke(
+          "strengthen-position",
+          { body: { analysis } },
+        );
+        if (cancelled) return;
+
+        if (error) {
+          let msg = "Couldn't generate strengthening plan.";
+          try {
+            const ctxBody = (error as any)?.context?.body;
+            if (ctxBody?.error) msg = ctxBody.error;
+            else if (typeof error.message === "string" && error.message) msg = error.message;
+          } catch {
+            /* keep default */
+          }
+          setStrengthError(msg);
+          return;
+        }
+
+        if (data?.error) {
+          setStrengthError(data.error);
+          return;
+        }
+
+        setStrengthening(data as StrengtheningPlan);
+      } catch (e: any) {
+        if (!cancelled) {
+          setStrengthError(e?.message || "Network error");
+        }
+      } finally {
+        if (!cancelled) setStrengthLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isPro, analysis, strengthening]);
+
+  // Persist strengthening output to the saved row once both are available
+  useEffect(() => {
+    if (!strengthening) return;
+    if (!analysisId) return;
+    if (persistedRef.current) return;
+    persistedRef.current = true;
+    supabase
+      .from("saved_analyses")
+      .update({ strengthening_data: strengthening as unknown as Json })
+      .eq("id", analysisId)
+      .then(({ error }) => {
+        if (error) {
+          persistedRef.current = false;
+          console.warn("Failed to persist strengthening_data:", error.message);
+        }
+      });
+  }, [strengthening, analysisId]);
 
   const handleExportPDF = () => {
     if (!isPro) {
@@ -355,12 +442,38 @@ const AnalysisReport = ({ analysis, formData, onBack, alreadySaved = false }: Pr
             >
               &#9660; Authority's Case
             </button>
+            <button
+              type="button"
+              onClick={() => setArgTab("strengthen")}
+              className={`flex-1 py-3 text-xs font-mono uppercase tracking-[0.15em] transition-colors flex items-center justify-center gap-1.5 ${
+                argTab === "strengthen"
+                  ? "text-primary border-b border-primary -mb-px"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Sparkles className="h-3 w-3" />
+              Strengthen This Position
+              {isPro && strengthLoading && (
+                <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              )}
+            </button>
           </div>
-          <div className="p-5 space-y-3">
-            {(argTab === "for" ? analysis.supportingArguments : analysis.counterArguments).map((a, i) => (
-              <ArgumentCard key={i} a={a} />
-            ))}
-          </div>
+          {argTab === "strengthen" ? (
+            <StrengtheningTab
+              isPro={isPro}
+              loading={strengthLoading}
+              error={strengthError}
+              plan={strengthening}
+              originalScore={analysis.riskScore}
+              onUpgrade={() => showUpgrade("Position Strengthening is a Pro feature")}
+            />
+          ) : (
+            <div className="p-5 space-y-3">
+              {(argTab === "for" ? analysis.supportingArguments : analysis.counterArguments).map((a, i) => (
+                <ArgumentCard key={i} a={a} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Print: both stacked */}
