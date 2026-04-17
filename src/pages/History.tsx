@@ -123,6 +123,11 @@ const History = () => {
     return true;
   });
 
+  // Free tier: only the 3 most recent are accessible
+  const FREE_HISTORY_LIMIT = 3;
+  const visible = isPro ? filtered : filtered.slice(0, FREE_HISTORY_LIMIT);
+  const lockedCount = isPro ? 0 : Math.max(0, rows.length - FREE_HISTORY_LIMIT);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AppHeader />
