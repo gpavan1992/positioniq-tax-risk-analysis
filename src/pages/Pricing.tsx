@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { initializePaddle, getPaddlePriceId } from "@/lib/paddle";
 import { useToast } from "@/hooks/use-toast";
+import { useBillingPortal } from "@/hooks/useBillingPortal";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const FREE_FEATURES = [
