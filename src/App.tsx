@@ -21,6 +21,7 @@ import Pricing from "./pages/Pricing.tsx";
 import Terms from "./pages/Terms.tsx";
 import RefundPolicy from "./pages/RefundPolicy.tsx";
 import Privacy from "./pages/Privacy.tsx";
+import AdminIntelligence from "./pages/AdminIntelligence.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -49,6 +50,7 @@ const App = () => (
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/refund-policy" element={<RefundPolicy />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/admin/intelligence" element={<AdminIntelligence />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <UpgradeModal />
