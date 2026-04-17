@@ -1,6 +1,31 @@
 import { ChevronDown } from "lucide-react";
 import { useJurisdictionIntelligence } from "@/hooks/useJurisdictionIntelligence";
 import { topicMatchesTaxType, type TaxType } from "@/lib/inferTaxType";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+const InfoTooltip = ({
+  label,
+  full,
+  className,
+}: {
+  label: string;
+  full?: string;
+  className?: string;
+}) => {
+  if (!full) {
+    return <span className={className}>{label}</span>;
+  }
+  return (
+    <Tooltip delayDuration={150}>
+      <TooltipTrigger asChild>
+        <span className={`${className ?? ""} cursor-help`}>{label}</span>
+      </TooltipTrigger>
+      <TooltipContent side="top" className="font-mono text-[11px]">
+        {full}
+      </TooltipContent>
+    </Tooltip>
+  );
+};
 
 const severityClass = (severity: string) => {
   if (severity.includes("HIGH") || severity.includes("NEW")) return "text-destructive";
@@ -86,12 +111,11 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                     {row.description}
                   </p>
                   <div className="flex items-center justify-between gap-2 mt-1.5 flex-wrap">
-                    <span
-                      className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60 cursor-help"
-                      title={formatRowUpdatedFull(row.updated_at)}
-                    >
-                      Updated {formatRowUpdatedShort(row.updated_at) ?? "—"}
-                    </span>
+                    <InfoTooltip
+                      label={`Updated ${formatRowUpdatedShort(row.updated_at) ?? "—"}`}
+                      full={formatRowUpdatedFull(row.updated_at)}
+                      className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60"
+                    />
                     <span className="text-[10px] font-mono text-muted-foreground/70">
                       {row.source}
                     </span>
@@ -99,12 +123,13 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                 </div>
               ))}
             </div>
-            <p
-              className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border cursor-help"
-              title={formatUpdatedFull(rows!)}
-            >
-              Intelligence updated {formatUpdatedShort(rows!) ?? "recently"}
-            </p>
+            <div className="mt-3 pt-3 border-t border-border">
+              <InfoTooltip
+                label={`Intelligence updated ${formatUpdatedShort(rows!) ?? "recently"}`}
+                full={formatUpdatedFull(rows!)}
+                className="text-[10px] font-mono text-muted-foreground/60"
+              />
+            </div>
           </div>
         )}
       </div>
@@ -159,12 +184,11 @@ export const JurisdictionIntelligencePanel = ({
                 {row.description}
               </p>
               <div className="flex items-center justify-between gap-2 mt-1.5 flex-wrap">
-                <span
-                  className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60 cursor-help"
-                  title={formatRowUpdatedFull(row.updated_at)}
-                >
-                  Updated {formatRowUpdatedShort(row.updated_at) ?? "—"}
-                </span>
+                <InfoTooltip
+                  label={`Updated ${formatRowUpdatedShort(row.updated_at) ?? "—"}`}
+                  full={formatRowUpdatedFull(row.updated_at)}
+                  className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60"
+                />
                 <span className="text-[10px] font-mono text-muted-foreground/70">
                   {row.source}
                 </span>
@@ -173,12 +197,13 @@ export const JurisdictionIntelligencePanel = ({
           );
         })}
       </div>
-      <p
-        className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border cursor-help"
-        title={formatUpdatedFull(rows)}
-      >
-        Intelligence updated {formatUpdatedShort(rows) ?? "recently"}
-      </p>
+      <div className="mt-4 pt-3 border-t border-border">
+        <InfoTooltip
+          label={`Intelligence updated ${formatUpdatedShort(rows) ?? "recently"}`}
+          full={formatUpdatedFull(rows)}
+          className="text-[10px] font-mono text-muted-foreground/60"
+        />
+      </div>
     </div>
   );
 };
