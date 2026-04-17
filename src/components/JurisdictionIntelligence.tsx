@@ -33,6 +33,13 @@ const severityClass = (severity: string) => {
   return "text-muted-foreground";
 };
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const isRecentlyUpdated = (iso: string) => {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return false;
+  return Date.now() - t <= SEVEN_DAYS_MS;
+};
+
 const latestUpdated = (rows: { updated_at: string }[]): Date | null => {
   const times = rows
     .map((r) => new Date(r.updated_at).getTime())
@@ -98,7 +105,7 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
             <div className="divide-y divide-border">
               {rows!.map((row) => (
                 <div key={row.id} className="py-3 first:pt-0 last:pb-0">
-                  <div className="flex items-baseline gap-2 mb-1.5">
+                  <div className="flex items-baseline gap-2 mb-1.5 flex-wrap">
                     <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-foreground">
                       {row.topic}
                     </span>
@@ -106,6 +113,11 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                     <span className={`text-[10px] font-mono uppercase tracking-[0.15em] ${severityClass(row.severity)}`}>
                       {row.severity}
                     </span>
+                    {isRecentlyUpdated(row.updated_at) && (
+                      <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-primary border border-primary/40 px-1.5 py-0.5 ml-1">
+                        New
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs font-sans text-foreground/80 leading-relaxed">
                     {row.description}
@@ -174,6 +186,11 @@ export const JurisdictionIntelligencePanel = ({
                 <span className={`text-[10px] font-mono uppercase tracking-[0.15em] ${severityClass(row.severity)}`}>
                   {row.severity}
                 </span>
+                {isRecentlyUpdated(row.updated_at) && (
+                  <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-primary border border-primary/40 px-1.5 py-0.5 ml-1">
+                    New
+                  </span>
+                )}
                 {isMatch && (
                   <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-primary border border-primary/40 px-1.5 py-0.5 ml-1">
                     Matches this analysis
