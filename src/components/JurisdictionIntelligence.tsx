@@ -8,13 +8,30 @@ const severityClass = (severity: string) => {
   return "text-muted-foreground";
 };
 
-const formatUpdated = (rows: { updated_at: string }[]) => {
+const latestUpdated = (rows: { updated_at: string }[]): Date | null => {
   const times = rows
     .map((r) => new Date(r.updated_at).getTime())
     .filter((t) => !Number.isNaN(t));
   if (times.length === 0) return null;
-  const latest = new Date(Math.max(...times));
-  return latest.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return new Date(Math.max(...times));
+};
+
+const formatUpdatedShort = (rows: { updated_at: string }[]) => {
+  const d = latestUpdated(rows);
+  return d ? d.toLocaleDateString(undefined, { month: "long", year: "numeric" }) : null;
+};
+
+const formatUpdatedFull = (rows: { updated_at: string }[]) => {
+  const d = latestUpdated(rows);
+  return d
+    ? d.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : undefined;
 };
 
 interface Props {
