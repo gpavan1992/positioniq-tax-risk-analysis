@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles } from "lucide-react";
+import { Download, Printer, Bookmark, Check, Archive, Mail, Lock, Sparkles, Info } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { generatePDF } from "@/lib/generatePDF";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
