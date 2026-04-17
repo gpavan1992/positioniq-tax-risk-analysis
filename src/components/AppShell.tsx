@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const DISCLAIMER =
   "This tool is an independent research and analysis aid. It does not constitute legal or tax advice. No attorney-client or advisor-client relationship is formed. Always consult qualified tax counsel.";
@@ -14,6 +15,7 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
   const { user, profile, signOut } = useAuth();
   const { isPro, monthlyCount, monthlyLimit } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
+  const { isAdmin } = useIsAdmin();
   const [count, setCount] = useState(0);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropRef = useRef<HTMLDivElement>(null);
@@ -107,6 +109,14 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
                 >
                   Billing &amp; Plan
                 </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => { setDropdownOpen(false); navigate("/admin/intelligence"); }}
+                    className="w-full text-left px-4 py-2.5 text-xs font-mono text-foreground hover:bg-secondary/50 transition-colors"
+                  >
+                    Admin · Intelligence
+                  </button>
+                )}
                 <div className="border-t border-border" />
                 <button
                   onClick={async () => { setDropdownOpen(false); await signOut(); navigate("/"); }}
