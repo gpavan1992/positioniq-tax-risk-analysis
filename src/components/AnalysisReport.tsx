@@ -233,13 +233,41 @@ const AnalysisReport = ({
     }
     if (!user?.email) return;
     setEmailing(true);
-    setTimeout(() => {
-      setEmailing(false);
-      toast({
-        title: "Email brief queued",
-        description: `We'll send the brief to ${user.email}.`,
+    try {
+      const { getPaddleEnv } = await import("@/lib/paddle");
+      const { data, error } = await supabase.functions.invoke("send-brief", {
+        body: {
+          analysis,
+          form: {
+            jurisdiction: formData.jurisdiction,
+            clientType: formData.clientType,
+            taxYear: formData.taxYear,
+            taxPosition: formData.taxPosition,
+          },
+          environment: getPaddleEnv(),
+        },
       });
-    }, 600);
+      if (error || (data && (data as any).error)) {
+        const msg =
+          (data as any)?.error ||
+          (error as any)?.context?.body?.error ||
+          error?.message ||
+          "Couldn't send the brief.";
+        throw new Error(msg);
+      }
+      toast({
+        title: "Email brief sent",
+        description: `Delivered to ${user.email}.`,
+      });
+    } catch (e: any) {
+      toast({
+        title: "Couldn't send brief",
+        description: e?.message || "Please try again shortly.",
+        variant: "destructive",
+      });
+    } finally {
+      setEmailing(false);
+    }
   };
 
   const handleSave = async () => {
