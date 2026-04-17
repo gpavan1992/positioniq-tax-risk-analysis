@@ -228,6 +228,7 @@ const AdminUsers = () => {
             const isCurrentUser = u.id === user.id;
             const isUserAdmin = u.roles.includes("admin");
             const isBusy = busyId === u.id;
+            const planBadge = subscriptionBadge(u.subscription);
             return (
               <div
                 key={u.id}
@@ -248,6 +249,19 @@ const AdminUsers = () => {
                         Admin
                       </span>
                     )}
+                    <span
+                      className={`font-mono text-[9px] uppercase tracking-[0.2em] border px-1.5 py-0.5 ${planBadge.className}`}
+                      title={
+                        u.subscription?.current_period_end
+                          ? `Renews/expires ${formatDate(u.subscription.current_period_end)}`
+                          : undefined
+                      }
+                    >
+                      {planBadge.label}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground border border-border px-1.5 py-0.5">
+                      {u.analysis_count} {u.analysis_count === 1 ? "analysis" : "analyses"}
+                    </span>
                   </div>
                   <p className="text-[11px] font-mono text-muted-foreground mt-1">
                     {u.first_name ? `${u.first_name} · ` : ""}
