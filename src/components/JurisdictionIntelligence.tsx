@@ -33,6 +33,13 @@ const severityClass = (severity: string) => {
   return "text-muted-foreground";
 };
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const isRecentlyUpdated = (iso: string) => {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return false;
+  return Date.now() - t <= SEVEN_DAYS_MS;
+};
+
 const latestUpdated = (rows: { updated_at: string }[]): Date | null => {
   const times = rows
     .map((r) => new Date(r.updated_at).getTime())
