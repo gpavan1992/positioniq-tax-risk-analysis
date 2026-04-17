@@ -111,12 +111,11 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                     {row.description}
                   </p>
                   <div className="flex items-center justify-between gap-2 mt-1.5 flex-wrap">
-                    <span
-                      className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60 cursor-help"
-                      title={formatRowUpdatedFull(row.updated_at)}
-                    >
-                      Updated {formatRowUpdatedShort(row.updated_at) ?? "—"}
-                    </span>
+                    <InfoTooltip
+                      label={`Updated ${formatRowUpdatedShort(row.updated_at) ?? "—"}`}
+                      full={formatRowUpdatedFull(row.updated_at)}
+                      className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60"
+                    />
                     <span className="text-[10px] font-mono text-muted-foreground/70">
                       {row.source}
                     </span>
@@ -124,12 +123,13 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                 </div>
               ))}
             </div>
-            <p
-              className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border cursor-help"
-              title={formatUpdatedFull(rows!)}
-            >
-              Intelligence updated {formatUpdatedShort(rows!) ?? "recently"}
-            </p>
+            <div className="mt-3 pt-3 border-t border-border">
+              <InfoTooltip
+                label={`Intelligence updated ${formatUpdatedShort(rows!) ?? "recently"}`}
+                full={formatUpdatedFull(rows!)}
+                className="text-[10px] font-mono text-muted-foreground/60"
+              />
+            </div>
           </div>
         )}
       </div>
