@@ -25,6 +25,7 @@ const Results = () => {
   const [analysis, setAnalysis] = useState<TaxAnalysis | null>(null);
   const [analysisReady, setAnalysisReady] = useState(false);
   const [autoSaved, setAutoSaved] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const [showLoading, setShowLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [postUsageCount, setPostUsageCount] = useState<number | null>(null);
@@ -109,16 +110,23 @@ const Results = () => {
 
       // Auto-save
       const label = `${data!.jurisdiction} ${data!.clientType} — ${data!.taxYear || "undated"}`;
-      const { error: saveErr } = await supabase.from("saved_analyses").insert({
-        label,
-        jurisdiction: data!.jurisdiction,
-        client_type: data!.clientType,
-        tax_year: data!.taxYear,
-        tax_position: data!.taxPosition,
-        analysis_data: result as unknown as Json,
-        user_id: user!.id,
-      });
-      if (!saveErr) setAutoSaved(true);
+      const { data: savedRow, error: saveErr } = await supabase
+        .from("saved_analyses")
+        .insert({
+          label,
+          jurisdiction: data!.jurisdiction,
+          client_type: data!.clientType,
+          tax_year: data!.taxYear,
+          tax_position: data!.taxPosition,
+          analysis_data: result as unknown as Json,
+          user_id: user!.id,
+        })
+        .select("id")
+        .single();
+      if (!saveErr && savedRow) {
+        setAutoSaved(true);
+        setSavedId(savedRow.id);
+      }
     } catch (e: any) {
       const msg = e?.message || "An unexpected error occurred. Please try again.";
       setError(msg);
@@ -191,7 +199,13 @@ const Results = () => {
         )}
 
         {analysis && !showLoading && (
-          <AnalysisReport analysis={analysis} formData={data} onBack={() => navigate("/")} alreadySaved={autoSaved} />
+          <AnalysisReport
+            analysis={analysis}
+            formData={data}
+            onBack={() => navigate("/")}
+            alreadySaved={autoSaved}
+            analysisId={savedId}
+          />
         )}
       </main>
 
