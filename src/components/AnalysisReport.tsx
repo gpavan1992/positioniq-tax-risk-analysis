@@ -439,7 +439,10 @@ const AnalysisReport = ({
 
       {/* ── Jurisdiction intelligence context ── */}
       <AnimateIn index={3} className="no-print">
-        <JurisdictionIntelligencePanel jurisdiction={formData.jurisdiction} />
+        <JurisdictionIntelligencePanel
+          jurisdiction={formData.jurisdiction}
+          highlightTaxType={inferTaxType(analysis, formData)}
+        />
       </AnimateIn>
 
       {/* ── Outcome probabilities ── */}
