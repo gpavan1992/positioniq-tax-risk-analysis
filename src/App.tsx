@@ -8,6 +8,7 @@ import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { UpgradeModalProvider } from "@/contexts/UpgradeModalContext";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
+import TrialEndingBanner from "@/components/TrialEndingBanner";
 import Index from "./pages/Index.tsx";
 import Results from "./pages/Results.tsx";
 import History from "./pages/History.tsx";
@@ -37,6 +38,7 @@ const App = () => (
           <SubscriptionProvider>
             <UpgradeModalProvider>
               <PaymentTestModeBanner />
+              <TrialEndingBanner />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/results" element={<Results />} />

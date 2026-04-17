@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
-import { getPaddleEnv } from "@/lib/paddle";
+
 import type { TaxFormData } from "@/data/sampleScenarios";
 import type { TaxAnalysis } from "@/types/analysis";
 import CinematicLoading from "@/components/CinematicLoading";
@@ -19,7 +19,7 @@ const Results = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
-  const { isPro, refresh: refreshSub, monthlyLimit } = useSubscription();
+  const { refresh: refreshSub } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
   const data = location.state as TaxFormData | null;
   const [analysis, setAnalysis] = useState<TaxAnalysis | null>(null);
@@ -28,7 +28,7 @@ const Results = () => {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [showLoading, setShowLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [postUsageCount, setPostUsageCount] = useState<number | null>(null);
+  
 
   useEffect(() => {
     if (authLoading) return;
@@ -47,37 +47,30 @@ const Results = () => {
     setError(null);
 
     try {
-      // Server-side gate first — increments usage counter for free users,
-      // returns 403 if the monthly limit is reached.
-      const env = getPaddleEnv();
+      // Server-side gate first \u2014 enforces trial / paid Pro status.
+      // Returns 403 if the trial has expired and user is not Pro.
       const { data: usageData, error: usageErr } = await supabase.functions.invoke(
         "increment-usage",
         { body: {}, method: "POST" } as any
       ).catch((e) => ({ data: null, error: e }));
 
-      // The functions client returns non-2xx responses as errors but with body in context.
-      // Handle the 403 case gracefully.
       if (usageErr) {
-        // Re-fetch subscription/usage so the modal & header counter reflect reality
         await refreshSub();
-        const msg =
-          (usageData as any)?.reason === "free_limit_reached"
-            ? "free_limit_reached"
-            : (usageErr as any)?.context?.body?.reason || "free_limit_reached";
+        const reason =
+          (usageData as any)?.reason ||
+          (usageErr as any)?.context?.body?.reason ||
+          "trial_expired";
 
-        if (msg === "free_limit_reached") {
-          showUpgrade("You've used all 3 free analyses this month");
+        if (reason === "trial_expired" || reason === "free_limit_reached") {
+          showUpgrade("Your free trial has ended");
           setShowLoading(false);
+          
           setError(
-            `You've used your ${monthlyLimit} free analyses this month. Upgrade to Pro for unlimited analyses.`
+            "Your 7-day Pro trial has ended. Upgrade to Pro to run new analyses with document upload, export, and email brief."
           );
           return;
         }
-        throw new Error("Couldn't verify your usage. Please try again.");
-      }
-
-      if (usageData && typeof usageData === "object" && "count" in usageData) {
-        setPostUsageCount((usageData as any).count);
+        throw new Error("Couldn't verify your account status. Please try again.");
       }
 
       const { data: result, error: fnError } = await supabase.functions.invoke(
@@ -155,12 +148,7 @@ const Results = () => {
 
   const handleTransitionComplete = useCallback(() => setShowLoading(false), []);
 
-  const showLastFreeBanner =
-    !isPro &&
-    !showLoading &&
-    analysis &&
-    postUsageCount !== null &&
-    postUsageCount >= monthlyLimit;
+  const showLastFreeBanner = false; // Trial-based gating: no last-free banner needed
 
   if (authLoading || !user) {
     return <div className="min-h-screen bg-background" />;

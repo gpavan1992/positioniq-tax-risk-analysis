@@ -173,18 +173,21 @@ export type Database = {
           created_at: string
           first_name: string | null
           id: string
+          trial_started_at: string | null
         }
         Insert: {
           contribute_metadata?: boolean
           created_at?: string
           first_name?: string | null
           id: string
+          trial_started_at?: string | null
         }
         Update: {
           contribute_metadata?: boolean
           created_at?: string
           first_name?: string | null
           id?: string
+          trial_started_at?: string | null
         }
         Relationships: []
       }

@@ -1,7 +1,9 @@
-// Server-side gate for free-tier monthly analysis count.
-// Returns { allowed, count, limit, isPro }. If allowed, increments the counter
-// for the current calendar month (UTC). Pro subscribers are always allowed and
-// are not counted.
+// Server-side gate for analysis runs.
+// Logic:
+//   - Paid Pro subscribers → unlimited (not counted).
+//   - Users in active 7-day trial → unlimited (not counted).
+//   - Users with expired trial and no paid Pro → blocked (hard gate).
+// Returns { allowed, count, limit, isPro, trialActive, trialDaysLeft }.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -11,14 +13,7 @@ const corsHeaders = {
   "Content-Type": "application/json",
 };
 
-const FREE_MONTHLY_LIMIT = 3;
-
-function currentMonth(): string {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-  return `${y}-${m}`;
-}
+const TRIAL_DAYS = 7;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -50,81 +45,75 @@ Deno.serve(async (req) => {
     }
     const userId = claimsData.claims.sub as string;
 
-    // Service-role client for safe writes (bypasses RLS for monthly_usage).
+    // Service-role client for safe writes / cross-table reads
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Determine environment from query param (falls back to sandbox in preview)
     const url = new URL(req.url);
     const env = url.searchParams.get("env") === "live" ? "live" : "sandbox";
 
-    // Check Pro status
-    const { data: sub } = await admin
-      .from("subscriptions")
-      .select("status, current_period_end")
-      .eq("user_id", userId)
-      .eq("environment", env)
-      .maybeSingle();
+    // Fetch subscription + profile in parallel
+    const [{ data: sub }, { data: profile }] = await Promise.all([
+      admin
+        .from("subscriptions")
+        .select("status, current_period_end")
+        .eq("user_id", userId)
+        .eq("environment", env)
+        .maybeSingle(),
+      admin
+        .from("profiles")
+        .select("trial_started_at")
+        .eq("id", userId)
+        .maybeSingle(),
+    ]);
 
-    const isPro =
+    const isPaidPro =
       !!sub &&
       ["active", "trialing"].includes(sub.status) &&
       (!sub.current_period_end || new Date(sub.current_period_end) > new Date());
 
-    const month = currentMonth();
-    const { data: usage } = await admin
-      .from("monthly_usage")
-      .select("count")
-      .eq("user_id", userId)
-      .eq("month", month)
-      .maybeSingle();
+    // Compute trial status
+    let trialActive = false;
+    let trialDaysLeft = 0;
+    if (profile?.trial_started_at) {
+      const start = new Date(profile.trial_started_at).getTime();
+      const end = start + TRIAL_DAYS * 24 * 60 * 60 * 1000;
+      const msLeft = end - Date.now();
+      if (msLeft > 0) {
+        trialActive = true;
+        trialDaysLeft = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+      }
+    }
 
-    const currentCount = usage?.count ?? 0;
-
-    if (isPro) {
-      // Don't count Pro usage; just report status.
+    // Paid Pro or active trial → allowed and not counted
+    if (isPaidPro || trialActive) {
       return new Response(
         JSON.stringify({
           allowed: true,
-          count: currentCount,
+          count: 0,
           limit: null,
           isPro: true,
+          trialActive,
+          trialDaysLeft,
         }),
         { headers: corsHeaders }
       );
     }
 
-    if (currentCount >= FREE_MONTHLY_LIMIT) {
-      return new Response(
-        JSON.stringify({
-          allowed: false,
-          count: currentCount,
-          limit: FREE_MONTHLY_LIMIT,
-          isPro: false,
-          reason: "free_limit_reached",
-        }),
-        { status: 403, headers: corsHeaders }
-      );
-    }
-
-    const nextCount = currentCount + 1;
-    await admin
-      .from("monthly_usage")
-      .upsert(
-        { user_id: userId, month, count: nextCount, updated_at: new Date().toISOString() },
-        { onConflict: "user_id,month" }
-      );
-
+    // Trial expired (or never existed) and no paid sub → hard gate.
     return new Response(
       JSON.stringify({
-        allowed: true,
-        count: nextCount,
-        limit: FREE_MONTHLY_LIMIT,
+        allowed: false,
+        count: 0,
+        limit: 0,
         isPro: false,
+        trialActive: false,
+        trialDaysLeft: 0,
+        reason: "trial_expired",
       }),
-      { headers: corsHeaders }
+      { status: 403, headers: corsHeaders }
     );
   } catch (e: any) {
     console.error("increment-usage error:", e);
