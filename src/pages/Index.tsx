@@ -194,6 +194,11 @@ const Index = () => {
           </div>
 
           <JurisdictionIntelligence jurisdiction={form.jurisdiction} open={intelOpen && !!form.jurisdiction} />
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+              Tax Position Input
+            </Label>
             <div className="flex h-10">
               {(["upload", "describe"] as const).map((mode) => {
                 const isLocked = mode === "upload" && !isPro;
