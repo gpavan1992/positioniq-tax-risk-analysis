@@ -623,7 +623,57 @@ const AnalysisReport = ({
       {/* ── Analogous Cases ── */}
       <AnimateIn index={6}>
         <section className="bg-card border border-border p-5">
-          <SectionLabel>Analogous Cases</SectionLabel>
+          <div className="flex items-start justify-between gap-3 mb-4 pb-2 border-b border-border">
+            <h3 className="text-xl sm:text-2xl font-serif font-semibold text-foreground">
+              Analogous Cases
+            </h3>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="What do confidence levels mean?"
+                  className="mt-1 p-1 -mr-1 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors no-print"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                side="bottom"
+                className="w-72 p-4 text-xs font-sans"
+              >
+                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">
+                  Confidence Levels
+                </p>
+                <ul className="space-y-2.5">
+                  <li className="flex gap-2.5">
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-sage border-sage/30 h-fit shrink-0">
+                      HIGH
+                    </span>
+                    <span className="text-foreground/80 leading-relaxed">
+                      Settled law or clear statutory authority directly on point.
+                    </span>
+                  </li>
+                  <li className="flex gap-2.5">
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-amber-600 border-amber-500/40 h-fit shrink-0">
+                      MEDIUM
+                    </span>
+                    <span className="text-foreground/80 leading-relaxed">
+                      Reasoned position supported by analogous authority — open to challenge.
+                    </span>
+                  </li>
+                  <li className="flex gap-2.5">
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 border text-destructive border-destructive/30 h-fit shrink-0">
+                      LOW
+                    </span>
+                    <span className="text-foreground/80 leading-relaxed">
+                      Novel, unsettled, or relies on facts that may not survive scrutiny.
+                    </span>
+                  </li>
+                </ul>
+              </PopoverContent>
+            </Popover>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {analysis.analogousCases.map((c, i) => (
               <div key={i} className="border border-border p-4 space-y-2 page-break-inside-avoid">
