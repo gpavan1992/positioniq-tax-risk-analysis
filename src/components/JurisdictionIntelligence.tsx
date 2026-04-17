@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useJurisdictionIntelligence } from "@/hooks/useJurisdictionIntelligence";
+import { topicMatchesTaxType, type TaxType } from "@/lib/inferTaxType";
 
 const severityClass = (severity: string) => {
   if (severity.includes("HIGH") || severity.includes("NEW")) return "text-destructive";
@@ -58,8 +59,16 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
 
 /**
  * Always-visible variant for the Results page.
+ * If `highlightTaxType` is provided, rows whose topic matches that tax type
+ * pulse to draw the reader's eye.
  */
-export const JurisdictionIntelligencePanel = ({ jurisdiction }: { jurisdiction: string }) => {
+export const JurisdictionIntelligencePanel = ({
+  jurisdiction,
+  highlightTaxType,
+}: {
+  jurisdiction: string;
+  highlightTaxType?: TaxType;
+}) => {
   const { rows } = useJurisdictionIntelligence(jurisdiction);
   if (!rows || rows.length === 0) return null;
 
@@ -69,25 +78,37 @@ export const JurisdictionIntelligencePanel = ({ jurisdiction }: { jurisdiction: 
         {jurisdiction} Authority Intelligence
       </p>
       <div className="divide-y divide-border">
-        {rows.map((row) => (
-          <div key={row.id} className="py-3 first:pt-0 last:pb-0">
-            <div className="flex items-baseline gap-2 mb-1.5">
-              <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-foreground">
-                {row.topic}
-              </span>
-              <span className="text-[10px] font-mono text-muted-foreground">—</span>
-              <span className={`text-[10px] font-mono uppercase tracking-[0.15em] ${severityClass(row.severity)}`}>
-                {row.severity}
-              </span>
+        {rows.map((row) => {
+          const isMatch =
+            !!highlightTaxType && topicMatchesTaxType(row.topic, highlightTaxType);
+          return (
+            <div
+              key={row.id}
+              className={`py-3 first:pt-0 last:pb-0 ${isMatch ? "intel-row-match" : ""}`}
+            >
+              <div className="flex items-baseline gap-2 mb-1.5 flex-wrap">
+                <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-foreground">
+                  {row.topic}
+                </span>
+                <span className="text-[10px] font-mono text-muted-foreground">—</span>
+                <span className={`text-[10px] font-mono uppercase tracking-[0.15em] ${severityClass(row.severity)}`}>
+                  {row.severity}
+                </span>
+                {isMatch && (
+                  <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-primary border border-primary/40 px-1.5 py-0.5 ml-1">
+                    Matches this analysis
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-sans text-foreground/80 leading-relaxed">
+                {row.description}
+              </p>
+              <p className="text-[10px] font-mono text-muted-foreground/70 text-right mt-1.5">
+                {row.source}
+              </p>
             </div>
-            <p className="text-xs font-sans text-foreground/80 leading-relaxed">
-              {row.description}
-            </p>
-            <p className="text-[10px] font-mono text-muted-foreground/70 text-right mt-1.5">
-              {row.source}
-            </p>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <p className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border">
         Intelligence updated April 2026

@@ -36,3 +36,31 @@ export function inferTaxType(analysis: TaxAnalysis, form: TaxFormData): TaxType 
   }
   return "Other";
 }
+
+/**
+ * Returns true when an intelligence row's topic is about the same subject
+ * as the inferred tax type for the current analysis. Used to highlight
+ * the matching row in the jurisdiction intelligence panel.
+ */
+export function topicMatchesTaxType(topic: string, taxType: TaxType): boolean {
+  if (taxType === "Other") return false;
+  const t = topic.toLowerCase();
+  switch (taxType) {
+    case "R&D":
+      return /\br&d\b|research|tax credit/.test(t);
+    case "Transfer Pricing":
+      return /transfer pricing/.test(t);
+    case "PE":
+      return /\bpe\b|permanent establishment|commissionnaire/.test(t);
+    case "Hybrid Mismatch":
+      return /hybrid|mismatch/.test(t);
+    case "Capital Gains":
+      return /capital gain/.test(t);
+    case "VAT":
+      return /\bvat\b/.test(t);
+    case "Pillar Two":
+      return /pillar two|pillar 2|qdmtt|globe|gilti|subpart/.test(t);
+    default:
+      return false;
+  }
+}
