@@ -42,6 +42,7 @@ const Index = () => {
   const [inputMode, setInputMode] = useState<"describe" | "upload">("describe");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
+  const [intelOpen, setIntelOpen] = useState(false);
 
   // Require login to use the app
   useEffect(() => {
