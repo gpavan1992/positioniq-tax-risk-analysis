@@ -211,7 +211,7 @@ const Pricing = () => {
                   ) : (
                     <>
                       <Sparkles className="h-3.5 w-3.5" />
-                      Upgrade to Pro →
+                      {fromAuth && !user ? "Get Started →" : "Upgrade to Pro →"}
                     </>
                   )}
                 </button>
