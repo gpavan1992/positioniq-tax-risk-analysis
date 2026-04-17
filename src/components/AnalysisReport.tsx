@@ -437,6 +437,11 @@ const AnalysisReport = ({
         />
       </AnimateIn>
 
+      {/* ── Jurisdiction intelligence context ── */}
+      <AnimateIn index={3} className="no-print">
+        <JurisdictionIntelligencePanel jurisdiction={formData.jurisdiction} />
+      </AnimateIn>
+
       {/* ── Outcome probabilities ── */}
       <AnimateIn index={3}>
         <div className="bg-card border border-border p-6">
