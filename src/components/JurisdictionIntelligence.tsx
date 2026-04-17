@@ -8,6 +8,15 @@ const severityClass = (severity: string) => {
   return "text-muted-foreground";
 };
 
+const formatUpdated = (rows: { updated_at: string }[]) => {
+  const times = rows
+    .map((r) => new Date(r.updated_at).getTime())
+    .filter((t) => !Number.isNaN(t));
+  if (times.length === 0) return null;
+  const latest = new Date(Math.max(...times));
+  return latest.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+};
+
 interface Props {
   jurisdiction: string;
   open: boolean;
@@ -48,7 +57,7 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
               ))}
             </div>
             <p className="text-[10px] font-mono text-muted-foreground/60 mt-3 pt-3 border-t border-border">
-              Intelligence updated April 2026
+              Intelligence updated {formatUpdated(rows!) ?? "recently"}
             </p>
           </div>
         )}
@@ -111,7 +120,7 @@ export const JurisdictionIntelligencePanel = ({
         })}
       </div>
       <p className="text-[10px] font-mono text-muted-foreground/60 mt-4 pt-3 border-t border-border">
-        Intelligence updated April 2026
+        Intelligence updated {formatUpdated(rows) ?? "recently"}
       </p>
     </div>
   );
