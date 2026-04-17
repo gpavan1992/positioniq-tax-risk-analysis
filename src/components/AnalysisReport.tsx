@@ -190,20 +190,33 @@ const AnalysisReport = ({ analysis, formData, onBack, alreadySaved = false }: Pr
             <Button
               variant="outline"
               size="sm"
-              onClick={() => generatePDF(analysis, formData)}
+              onClick={handleExportPDF}
               className="gap-1.5 font-mono text-xs border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+              title={isPro ? "Export PDF" : "Pro feature"}
             >
-              <Download className="h-3.5 w-3.5" />
+              {isPro ? <Download className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
               PDF
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => window.print()}
+              onClick={handlePrint}
               className="gap-1.5 font-mono text-xs border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+              title={isPro ? "Print" : "Pro feature"}
             >
-              <Printer className="h-3.5 w-3.5" />
+              {isPro ? <Printer className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
               Print
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleEmail}
+              disabled={emailing}
+              className="gap-1.5 font-mono text-xs border-border text-muted-foreground hover:text-foreground hover:border-primary/40"
+              title={isPro ? "Email brief" : "Pro feature"}
+            >
+              {isPro ? <Mail className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+              {emailing ? "Sending" : "Email"}
             </Button>
             <Button
               variant="outline"
