@@ -172,8 +172,8 @@ const Account = () => {
           )}
         </section>
 
-        {/* Manage billing */}
-        {isPro && (
+        {/* Manage billing — only when there's a real Paddle subscription */}
+        {isPro && subscription && (
           <section className="border border-border bg-card p-6">
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
               Manage billing
@@ -201,6 +201,18 @@ const Account = () => {
             </button>
             <p className="text-[10px] font-mono text-muted-foreground mt-3">
               Opens in a new tab · powered by Paddle
+            </p>
+          </section>
+        )}
+
+        {/* Complimentary Pro (super-admin) — no Paddle subscription to manage */}
+        {isPro && !subscription && (
+          <section className="border border-border bg-card p-6">
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
+              Complimentary access
+            </p>
+            <p className="text-sm font-sans text-foreground/80 leading-relaxed">
+              Your account has permanent Pro access — no billing required.
             </p>
           </section>
         )}
