@@ -160,6 +160,13 @@ const Account = () => {
                 </p>
               </div>
             </div>
+          ) : isPro ? (
+            <div className="pt-5 border-t border-border">
+              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
+                Status
+              </p>
+              <p className="text-sm font-mono text-foreground">Complimentary · unlimited</p>
+            </div>
           ) : (
             <div className="pt-5 border-t border-border">
               <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1.5">
