@@ -13,6 +13,8 @@ import type { TaxAnalysis } from "@/types/analysis";
 import type { TaxFormData } from "@/data/sampleScenarios";
 import type { Json } from "@/integrations/supabase/types";
 import type { StrengtheningPlan } from "@/types/strengthening";
+import ComparablePositions from "@/components/ComparablePositions";
+import { inferTaxType } from "@/lib/inferTaxType";
 
 interface Props {
   analysis: TaxAnalysis;
@@ -424,6 +426,14 @@ const AnalysisReport = ({
             </div>
           </div>
         </div>
+      </AnimateIn>
+
+      {/* ── Comparable positions (auto-hidden if <50 samples) ── */}
+      <AnimateIn index={3}>
+        <ComparablePositions
+          jurisdiction={formData.jurisdiction}
+          taxType={inferTaxType(analysis, formData)}
+        />
       </AnimateIn>
 
       {/* ── Outcome probabilities ── */}
