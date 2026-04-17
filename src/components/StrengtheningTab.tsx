@@ -177,7 +177,7 @@ export const StrengtheningTab = ({
                     <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
                       Score Impact
                     </p>
-                    <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                    <div className="flex items-center gap-1.5 text-gold">
                       <TrendingDown className="h-3.5 w-3.5" />
                       <span className="text-sm font-mono font-semibold">
                         −{imp.scoreReductionMin} to −{imp.scoreReductionMax} pts
