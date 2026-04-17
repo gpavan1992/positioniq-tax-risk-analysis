@@ -29,7 +29,7 @@ const PRO_FEATURES = [
 const FAQ = [
   {
     q: "How does billing work?",
-    a: "$35/month, billed monthly via Paddle (our Merchant of Record). All applicable taxes are calculated and remitted automatically.",
+    a: "$29/month or $249/year, billed via Paddle (our Merchant of Record). All applicable taxes are calculated and remitted automatically.",
   },
   {
     q: "Can I cancel anytime?",
@@ -45,6 +45,8 @@ const FAQ = [
   },
 ];
 
+type Cycle = "annual" | "monthly";
+
 const Pricing = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -53,6 +55,7 @@ const Pricing = () => {
   const { isPro, refresh } = useSubscription();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [cycle, setCycle] = useState<Cycle>("annual");
 
   const handleUpgrade = async () => {
     if (!user) {
@@ -66,7 +69,8 @@ const Pricing = () => {
       sessionStorage.setItem("piq_post_checkout_return", here);
 
       await initializePaddle();
-      const paddlePriceId = await getPaddlePriceId("pro_monthly");
+      const priceKey = cycle === "annual" ? "pro_annual" : "pro_monthly";
+      const paddlePriceId = await getPaddlePriceId(priceKey);
 
       window.Paddle.Checkout.open({
         items: [{ priceId: paddlePriceId, quantity: 1 }],
@@ -110,9 +114,9 @@ const Pricing = () => {
               The average HMRC enquiry costs £47,000 to resolve.
             </h1>
             <p className="text-base font-sans text-muted-foreground max-w-xl mx-auto">
-              PositionIQ Pro is{" "}
-              <span className="text-foreground font-medium">£29/month</span>{" "}
-              (billed at $35). Cancel anytime.
+              PositionIQ Pro from{" "}
+              <span className="text-foreground font-medium">$29/month</span>.
+              Cancel anytime.
             </p>
           </div>
         </section>
@@ -170,18 +174,57 @@ const Pricing = () => {
               <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-2">
                 Recommended
               </p>
-              <h3 className="text-2xl font-serif font-semibold text-foreground mb-1">
+              <h3 className="text-2xl font-serif font-semibold text-foreground mb-4">
                 Pro
               </h3>
-              <p className="text-4xl font-serif font-semibold text-foreground mb-1">
-                $35
-                <span className="text-base font-mono text-muted-foreground">
-                  /mo
-                </span>
-              </p>
-              <p className="text-xs font-mono text-muted-foreground mb-7">
-                cancel anytime · 30-day refund
-              </p>
+
+              {/* Billing cycle selector */}
+              <div className="grid grid-cols-2 gap-2 mb-5">
+                <button
+                  type="button"
+                  onClick={() => setCycle("annual")}
+                  className={`relative text-left p-3 border transition-colors ${
+                    cycle === "annual"
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-card hover:border-primary/40"
+                  }`}
+                >
+                  <span className="absolute -top-2 left-2 text-[9px] font-mono uppercase tracking-[0.15em] text-primary border border-primary/40 bg-card px-1.5 py-0.5">
+                    Most popular
+                  </span>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground mb-1">
+                    Annual
+                  </p>
+                  <p className="text-xl font-serif font-semibold text-foreground leading-none">
+                    $249
+                    <span className="text-xs font-mono text-muted-foreground">/yr</span>
+                  </p>
+                  <p className="text-[10px] font-mono text-primary mt-1">
+                    Save 29%
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCycle("monthly")}
+                  className={`text-left p-3 border transition-colors ${
+                    cycle === "monthly"
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-card hover:border-primary/40"
+                  }`}
+                >
+                  <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground mb-1">
+                    Monthly
+                  </p>
+                  <p className="text-xl font-serif font-semibold text-foreground leading-none">
+                    $29
+                    <span className="text-xs font-mono text-muted-foreground">/mo</span>
+                  </p>
+                  <p className="text-[10px] font-mono text-muted-foreground mt-1">
+                    Cancel anytime
+                  </p>
+                </button>
+              </div>
+
               <ul className="space-y-2.5 flex-1 mb-6">
                 {PRO_FEATURES.map((f) => (
                   <li
@@ -211,7 +254,9 @@ const Pricing = () => {
                   ) : (
                     <>
                       <Sparkles className="h-3.5 w-3.5" />
-                      {fromAuth && !user ? "Get Started →" : "Upgrade to Pro →"}
+                      {fromAuth && !user
+                        ? "Get Started →"
+                        : `Upgrade to Pro ${cycle === "annual" ? "Annual" : "Monthly"} →`}
                     </>
                   )}
                 </button>
