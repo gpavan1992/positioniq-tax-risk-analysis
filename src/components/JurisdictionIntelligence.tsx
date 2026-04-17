@@ -1,6 +1,31 @@
 import { ChevronDown } from "lucide-react";
 import { useJurisdictionIntelligence } from "@/hooks/useJurisdictionIntelligence";
 import { topicMatchesTaxType, type TaxType } from "@/lib/inferTaxType";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+const InfoTooltip = ({
+  label,
+  full,
+  className,
+}: {
+  label: string;
+  full?: string;
+  className?: string;
+}) => {
+  if (!full) {
+    return <span className={className}>{label}</span>;
+  }
+  return (
+    <Tooltip delayDuration={150}>
+      <TooltipTrigger asChild>
+        <span className={`${className ?? ""} cursor-help`}>{label}</span>
+      </TooltipTrigger>
+      <TooltipContent side="top" className="font-mono text-[11px]">
+        {full}
+      </TooltipContent>
+    </Tooltip>
+  );
+};
 
 const severityClass = (severity: string) => {
   if (severity.includes("HIGH") || severity.includes("NEW")) return "text-destructive";
