@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Trash2, ChevronRight, Search } from "lucide-react";
+import { Trash2, ChevronRight, Search, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import type { TaxAnalysis } from "@/types/analysis";
 
@@ -38,6 +40,8 @@ const History = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
+  const { isPro } = useSubscription();
+  const { show: showUpgrade } = useUpgradeModal();
   const [rows, setRows] = useState<SavedRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
