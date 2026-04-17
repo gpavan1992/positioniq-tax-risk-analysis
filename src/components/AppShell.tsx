@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { NavLink } from "@/components/NavLink";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 
 const DISCLAIMER =
   "This tool is an independent research and analysis aid. It does not constitute legal or tax advice. No attorney-client or advisor-client relationship is formed. Always consult qualified tax counsel.";
@@ -10,6 +12,8 @@ const DISCLAIMER =
 export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
+  const { isPro, monthlyCount, monthlyLimit } = useSubscription();
+  const { show: showUpgrade } = useUpgradeModal();
   const [count, setCount] = useState(0);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropRef = useRef<HTMLDivElement>(null);
@@ -59,7 +63,22 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
         </button>
 
         {user ? (
-          <div className="relative" ref={dropRef}>
+          <div className="flex items-center gap-4">
+            {!isPro && (
+              <button
+                onClick={() => showUpgrade("Free plan")}
+                className="font-mono text-[11px] tracking-wider text-muted-foreground hover:text-primary transition-colors"
+                title="Click to upgrade to Pro"
+              >
+                {monthlyCount} / {monthlyLimit} analyses
+              </button>
+            )}
+            {isPro && (
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary border border-primary/40 px-1.5 py-0.5">
+                Pro
+              </span>
+            )}
+            <div className="relative" ref={dropRef}>
             <button
               onClick={() => setDropdownOpen((o) => !o)}
               className="font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground hover:text-primary transition-colors flex items-center gap-1.5"
@@ -91,6 +110,7 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
                 </button>
               </div>
             )}
+            </div>
           </div>
         ) : (
           <button
