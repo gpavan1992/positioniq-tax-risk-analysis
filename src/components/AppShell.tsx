@@ -13,7 +13,7 @@ const DISCLAIMER =
 export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
-  const { isPro, monthlyCount, monthlyLimit } = useSubscription();
+  const { isPro, isPaidPro, trialActive, trialDaysLeft, trialExpired } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
   const { isAdmin } = useIsAdmin();
   const [count, setCount] = useState(0);
@@ -66,16 +66,25 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
 
         {user ? (
           <div className="flex items-center gap-4">
-            {!isPro && (
+            {trialActive && !isPaidPro && (
               <button
-                onClick={() => showUpgrade("Free plan")}
-                className="font-mono text-[11px] tracking-wider text-muted-foreground hover:text-primary transition-colors"
+                onClick={() => showUpgrade("Upgrade your trial")}
+                className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
                 title="Click to upgrade to Pro"
               >
-                {monthlyCount} / {monthlyLimit} analyses
+                Pro Trial — {trialDaysLeft} {trialDaysLeft === 1 ? "Day" : "Days"} Left
               </button>
             )}
-            {isPro && (
+            {trialExpired && !isPaidPro && (
+              <button
+                onClick={() => showUpgrade("Your trial has ended")}
+                className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
+                title="Click to upgrade to Pro"
+              >
+                Trial Ended — Upgrade
+              </button>
+            )}
+            {isPaidPro && (
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary border border-primary/40 px-1.5 py-0.5">
                 Pro
               </span>

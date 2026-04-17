@@ -185,6 +185,9 @@ const Auth = () => {
               <button onClick={handleSignUp} disabled={busy} className={btnClass}>
                 {busy ? "Creating…" : "Create Account"}
               </button>
+              <p className="text-[11px] font-sans text-muted-foreground text-center leading-relaxed">
+                Includes 7-day free trial of Pro. No credit card required.
+              </p>
             </div>
           )}
         </div>

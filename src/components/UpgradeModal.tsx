@@ -26,28 +26,31 @@ const PRO_FEATURES = [
   { label: "Position Strengthening Mode", on: true, comingSoon: true },
 ];
 
+type Cycle = "annual" | "monthly";
+
 export function UpgradeModal() {
   const { open, reason, hide } = useUpgradeModal();
   const { user } = useAuth();
   const { refresh } = useSubscription();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [cycle, setCycle] = useState<Cycle>("annual");
 
-  const handleUpgrade = async () => {
+  const handleUpgrade = async (selected: Cycle = cycle) => {
     if (!user) {
       toast({ title: "Please sign in to upgrade", variant: "destructive" });
       return;
     }
     setLoading(true);
     try {
-      // Stash current location so we can return after checkout
       const here = window.location.pathname + window.location.search;
       if (!here.startsWith("/checkout") && !here.startsWith("/auth")) {
         sessionStorage.setItem("piq_post_checkout_return", here);
       }
 
       await initializePaddle();
-      const paddlePriceId = await getPaddlePriceId("pro_monthly");
+      const priceKey = selected === "annual" ? "pro_annual" : "pro_monthly";
+      const paddlePriceId = await getPaddlePriceId(priceKey);
 
       window.Paddle.Checkout.open({
         items: [{ priceId: paddlePriceId, quantity: 1 }],
@@ -61,7 +64,6 @@ export function UpgradeModal() {
         },
         eventCallback: (ev: any) => {
           if (ev?.name === "checkout.completed") {
-            // Webhook will populate the subscription row; refresh shortly after
             setTimeout(() => refresh(), 1500);
           }
         },
@@ -92,7 +94,7 @@ export function UpgradeModal() {
             The average HMRC enquiry costs £47,000 to resolve.
           </h2>
           <p className="text-sm font-sans text-muted-foreground">
-            PositionIQ Pro costs <span className="text-foreground font-medium">£29/month</span> (billed at $35).
+            PositionIQ Pro · choose monthly or annual billing.
           </p>
         </div>
 
@@ -126,11 +128,49 @@ export function UpgradeModal() {
             <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-2">
               Recommended
             </p>
-            <h3 className="text-2xl font-serif font-semibold text-foreground mb-1">Pro</h3>
-            <p className="text-3xl font-serif font-semibold text-foreground mb-1">
-              $35<span className="text-base font-mono text-muted-foreground">/mo</span>
-            </p>
-            <p className="text-xs font-mono text-muted-foreground mb-6">cancel anytime</p>
+            <h3 className="text-2xl font-serif font-semibold text-foreground mb-3">Pro</h3>
+
+            {/* Billing cycle selector */}
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              <button
+                type="button"
+                onClick={() => setCycle("annual")}
+                className={`relative text-left p-3 border transition-colors ${
+                  cycle === "annual"
+                    ? "border-primary bg-primary/5"
+                    : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                <span className="absolute -top-2 left-2 text-[9px] font-mono uppercase tracking-[0.15em] text-primary border border-primary/40 bg-card px-1.5 py-0.5">
+                  Most popular
+                </span>
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground mb-1">
+                  Annual
+                </p>
+                <p className="text-lg font-serif font-semibold text-foreground leading-none">
+                  $249<span className="text-xs font-mono text-muted-foreground">/yr</span>
+                </p>
+                <p className="text-[10px] font-mono text-primary mt-1">Save 29%</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCycle("monthly")}
+                className={`text-left p-3 border transition-colors ${
+                  cycle === "monthly"
+                    ? "border-primary bg-primary/5"
+                    : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground mb-1">
+                  Monthly
+                </p>
+                <p className="text-lg font-serif font-semibold text-foreground leading-none">
+                  $29<span className="text-xs font-mono text-muted-foreground">/mo</span>
+                </p>
+                <p className="text-[10px] font-mono text-muted-foreground mt-1">Cancel anytime</p>
+              </button>
+            </div>
+
             <ul className="space-y-2 flex-1 mb-6">
               {PRO_FEATURES.map((f) => (
                 <li key={f.label} className="flex items-start gap-2 text-sm font-sans">
@@ -147,11 +187,15 @@ export function UpgradeModal() {
               ))}
             </ul>
             <button
-              onClick={handleUpgrade}
+              onClick={() => handleUpgrade()}
               disabled={loading}
               className="w-full h-12 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 font-sans text-xs uppercase tracking-[0.2em] font-medium transition-colors flex items-center justify-center gap-2"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Upgrade to Pro →</>}
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>Upgrade to Pro {cycle === "annual" ? "Annual" : "Monthly"} →</>
+              )}
             </button>
             <p className="mt-3 text-[10px] font-mono text-muted-foreground text-center">
               Secure checkout · Tax & invoicing handled
