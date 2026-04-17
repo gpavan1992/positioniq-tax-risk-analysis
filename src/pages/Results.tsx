@@ -28,7 +28,7 @@ const Results = () => {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [showLoading, setShowLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [trialExpiredGate, setTrialExpiredGate] = useState(false);
+  
 
   useEffect(() => {
     if (authLoading) return;
@@ -64,7 +64,7 @@ const Results = () => {
         if (reason === "trial_expired" || reason === "free_limit_reached") {
           showUpgrade("Your free trial has ended");
           setShowLoading(false);
-          setTrialExpiredGate(true);
+          
           setError(
             "Your 7-day Pro trial has ended. Upgrade to Pro to run new analyses with document upload, export, and email brief."
           );
