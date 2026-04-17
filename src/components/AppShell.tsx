@@ -138,6 +138,8 @@ export const AppFooter = () => (
         {DISCLAIMER}
       </p>
       <div className="flex items-center justify-center gap-5 text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
+        <a href="/pricing" className="hover:text-primary transition-colors">Pricing</a>
+        <span className="text-border">·</span>
         <a href="/terms" className="hover:text-primary transition-colors">Terms</a>
         <span className="text-border">·</span>
         <a href="/refund-policy" className="hover:text-primary transition-colors">Refund Policy</a>

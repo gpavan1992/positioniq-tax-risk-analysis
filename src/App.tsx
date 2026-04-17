@@ -17,6 +17,7 @@ import Auth from "./pages/Auth.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import CheckoutSuccess from "./pages/CheckoutSuccess.tsx";
 import Account from "./pages/Account.tsx";
+import Pricing from "./pages/Pricing.tsx";
 import Terms from "./pages/Terms.tsx";
 import RefundPolicy from "./pages/RefundPolicy.tsx";
 import Privacy from "./pages/Privacy.tsx";
@@ -44,6 +45,7 @@ const App = () => (
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/checkout/success" element={<CheckoutSuccess />} />
                 <Route path="/account" element={<Account />} />
+                <Route path="/pricing" element={<Pricing />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/refund-policy" element={<RefundPolicy />} />
                 <Route path="/privacy" element={<Privacy />} />
