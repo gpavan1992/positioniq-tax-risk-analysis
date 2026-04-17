@@ -126,9 +126,18 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
 };
 
 export const AppFooter = () => (
-  <footer className="border-t border-border bg-card py-4 px-6 no-print">
-    <p className="max-w-6xl mx-auto text-[11px] text-muted-foreground leading-relaxed text-center font-mono">
-      {DISCLAIMER}
-    </p>
+  <footer className="border-t border-border bg-card py-5 px-6 no-print">
+    <div className="max-w-6xl mx-auto space-y-3">
+      <p className="text-[11px] text-muted-foreground leading-relaxed text-center font-mono">
+        {DISCLAIMER}
+      </p>
+      <div className="flex items-center justify-center gap-5 text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
+        <a href="/terms" className="hover:text-primary transition-colors">Terms</a>
+        <span className="text-border">·</span>
+        <a href="/refund-policy" className="hover:text-primary transition-colors">Refund Policy</a>
+        <span className="text-border">·</span>
+        <a href="/privacy" className="hover:text-primary transition-colors">Privacy</a>
+      </div>
+    </div>
   </footer>
 );

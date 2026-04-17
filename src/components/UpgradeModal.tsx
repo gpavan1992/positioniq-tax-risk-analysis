@@ -40,6 +40,12 @@ export function UpgradeModal() {
     }
     setLoading(true);
     try {
+      // Stash current location so we can return after checkout
+      const here = window.location.pathname + window.location.search;
+      if (!here.startsWith("/checkout") && !here.startsWith("/auth")) {
+        sessionStorage.setItem("piq_post_checkout_return", here);
+      }
+
       await initializePaddle();
       const paddlePriceId = await getPaddlePriceId("pro_monthly");
 

@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Trash2, ChevronRight, Search } from "lucide-react";
+import { Trash2, ChevronRight, Search, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import type { TaxAnalysis } from "@/types/analysis";
 
@@ -38,6 +40,8 @@ const History = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
+  const { isPro } = useSubscription();
+  const { show: showUpgrade } = useUpgradeModal();
   const [rows, setRows] = useState<SavedRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -119,6 +123,11 @@ const History = () => {
     return true;
   });
 
+  // Free tier: only the 3 most recent are accessible
+  const FREE_HISTORY_LIMIT = 3;
+  const visible = isPro ? filtered : filtered.slice(0, FREE_HISTORY_LIMIT);
+  const lockedCount = isPro ? 0 : Math.max(0, rows.length - FREE_HISTORY_LIMIT);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AppHeader />
@@ -191,9 +200,9 @@ const History = () => {
           <p className="text-sm font-mono text-muted-foreground text-center py-12">No matching analyses.</p>
         )}
 
-        {!loading && filtered.length > 0 && (
+        {!loading && visible.length > 0 && (
           <div className="space-y-1">
-            {filtered.map((row) => {
+            {visible.map((row) => {
               const a = row.analysis_data;
               const isSelected = selected.has(row.id);
               const summary = a.restatement
@@ -254,6 +263,27 @@ const History = () => {
                 </div>
               );
             })}
+
+            {lockedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => showUpgrade("Upgrade to view your full history")}
+                className="w-full mt-3 border border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors p-5 flex items-center gap-3 text-left"
+              >
+                <Lock className="h-4 w-4 text-primary shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-sans text-foreground">
+                    <span className="font-medium">{lockedCount} more {lockedCount === 1 ? "analysis is" : "analyses are"} locked</span>
+                  </p>
+                  <p className="text-xs font-mono text-muted-foreground mt-0.5">
+                    Free plan keeps the 3 most recent · upgrade to Pro for unlimited history
+                  </p>
+                </div>
+                <span className="text-xs font-mono uppercase tracking-[0.15em] text-primary shrink-0">
+                  Upgrade →
+                </span>
+              </button>
+            )}
           </div>
         )}
       </main>
