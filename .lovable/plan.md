@@ -1,39 +1,27 @@
 
-The user is saying they don't have a way to actually log in as admin themselves (no password / no touch point), so they want `gpavancitizen@gmail.com` to be a permanent, hardcoded super-admin that always has access to both `/admin/users` and `/admin/intelligence` regardless of what's in the `user_roles` table.
+The user wants `gpavancitizen@gmail.com` to also be a permanent Pro subscriber (in addition to super-admin), so they always have unlimited access to premium features without going through Paddle checkout.
 
-Currently, admin gating happens in three places:
-1. `useIsAdmin` hook → reads `user_roles` table client-side
-2. `admin-users` edge function → calls `has_role()` RPC server-side
-3. RLS policies on `jurisdiction_intelligence`, `user_roles`, `intelligence_audit_log` → use `has_role(auth.uid(), 'admin')` server-side
-
-To make `gpavancitizen@gmail.com` an unbreakable super-admin, the cleanest fix is at the database level: update the `has_role()` SQL function so it returns `true` whenever the calling user's email is `gpavancitizen@gmail.com` AND the requested role is `admin`. That single change cascades everywhere — RLS policies, the edge function's `has_role` check, and the client-side `useIsAdmin` will all automatically treat that email as admin without needing a row in `user_roles`.
-
-I'll also update `useIsAdmin` so it falls back to checking the user's email client-side (since it currently queries `user_roles` directly, not `has_role()`). And I'll update the admin-users edge function's "demote" guard so the super-admin can't be demoted by anyone (the email-based override means demotion would be a no-op anyway, but it's clearer to block it explicitly).
+Currently, Pro status is gated by `useSubscription` (client) and `has_active_subscription()` (server SQL function). The cleanest, single-point fix is the same pattern we used for super-admin: bake the email into both layers so it's bypass-proof.
 
 ## Plan
 
-**1. Migration: make `has_role()` recognize the super-admin email**
+**1. Database: update `has_active_subscription()`**
 
-Update the `public.has_role(_user_id, _role)` function so that when `_role = 'admin'` and the user's email in `auth.users` is `gpavancitizen@gmail.com`, it returns `true` even if no row exists in `user_roles`. Existing role lookups continue to work for everyone else.
+Add a super-user shortcut so the email `gpavancitizen@gmail.com` always returns `true`, regardless of `subscriptions` table contents or environment.
 
-**2. Update `src/hooks/useIsAdmin.ts`**
+**2. Frontend: update `src/contexts/SubscriptionContext.tsx`**
 
-This hook currently queries `user_roles` directly, bypassing `has_role()`. Add an email check: if `user.email === 'gpavancitizen@gmail.com'`, set `isAdmin = true` immediately without hitting the DB.
+Add an email check: if `user.email === 'gpavancitizen@gmail.com'`, force `isPro = true` (and treat monthly usage as effectively unlimited so quota banners don't show).
 
-**3. Update `supabase/functions/admin-users/index.ts`**
+**3. Frontend: update `src/pages/AdminUsers.tsx`**
 
-In the `demote` action, block demotion of the super-admin email (return a friendly error: "Cannot demote the super-admin account").
-
-**4. Optional UI touch (for clarity)**
-
-In `src/pages/AdminUsers.tsx`, when rendering the super-admin row, disable the Demote button with a tooltip-style title saying "Super-admin account — cannot be demoted". Small change, prevents confusion.
+Show a "Pro (Super)" badge for the super-admin row instead of computing from the subscription, so the admin list reflects reality.
 
 ## Files touched
 
-- New migration: alter `has_role()` SQL function
-- `src/hooks/useIsAdmin.ts` — email shortcut
-- `supabase/functions/admin-users/index.ts` — block demoting super-admin
-- `src/pages/AdminUsers.tsx` — disable Demote button for super-admin row
+- New migration: alter `has_active_subscription()` SQL function
+- `src/contexts/SubscriptionContext.tsx` — email shortcut sets `isPro = true`
+- `src/pages/AdminUsers.tsx` — show super-pro badge for the super-admin row
 
-After this, you can sign in with `gpavancitizen@gmail.com` (using "Forgot password" on `/auth` to set a password if needed) and you'll always have full admin access to both admin pages, with no risk of being locked out.
+After this, signing in as `gpavancitizen@gmail.com` gives you both permanent admin access and permanent Pro access — no checkout needed, no quota limits, can't be revoked.
 
