@@ -156,7 +156,7 @@ const Pricing = () => {
                 ))}
               </ul>
               <button
-                onClick={() => navigate(user ? "/" : "/auth")}
+                onClick={() => navigate(user ? "/" : "/auth?tab=signup")}
                 className="w-full h-11 border border-border text-foreground hover:bg-secondary/50 font-sans text-xs uppercase tracking-[0.2em] font-medium transition-colors"
               >
                 {user ? "Continue with Free" : "Get Started"}
