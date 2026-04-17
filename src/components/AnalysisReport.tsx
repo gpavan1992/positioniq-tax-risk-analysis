@@ -586,6 +586,7 @@ const AnalysisReport = ({
             </h3>
             <ConfidenceLegend className="mt-1 -mr-1" />
           </div>
+          <PrintConfidenceLegend />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {analysis.analogousCases.map((c, i) => (
               <div key={i} className="border border-border p-4 space-y-2 page-break-inside-avoid">
