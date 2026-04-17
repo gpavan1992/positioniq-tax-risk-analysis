@@ -67,6 +67,33 @@
   }
 }
 
+/* ── Intelligence row pulse (matched tax type) ── */
+@keyframes intel-pulse {
+  0%, 100% {
+    background-color: hsl(var(--primary) / 0.06);
+    box-shadow: inset 2px 0 0 hsl(var(--primary) / 0.5);
+  }
+  50% {
+    background-color: hsl(var(--primary) / 0.14);
+    box-shadow: inset 2px 0 0 hsl(var(--primary));
+  }
+}
+.intel-row-match {
+  animation: intel-pulse 2.4s ease-in-out infinite;
+  border-radius: 4px;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intel-row-match {
+    animation: none;
+    background-color: hsl(var(--primary) / 0.08);
+    box-shadow: inset 2px 0 0 hsl(var(--primary) / 0.6);
+  }
+}
+
 /* ── Print styles ── */
 @media print {
   header, .no-print, button {
