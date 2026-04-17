@@ -254,6 +254,18 @@ const Auth = () => {
           ))}
         </div>
       </div>
+      </div>
+      <footer className="border-t border-border bg-card py-5 px-6">
+        <div className="max-w-6xl mx-auto flex items-center justify-center gap-5 text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
+          <Link to="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
+          <span className="text-border">·</span>
+          <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
+          <span className="text-border">·</span>
+          <Link to="/refund-policy" className="hover:text-primary transition-colors">Refund Policy</Link>
+          <span className="text-border">·</span>
+          <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
+        </div>
+      </footer>
     </div>
   );
 };
