@@ -34,6 +34,24 @@ const formatUpdatedFull = (rows: { updated_at: string }[]) => {
     : undefined;
 };
 
+const formatRowUpdatedShort = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+};
+
+const formatRowUpdatedFull = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return undefined;
+  return d.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 interface Props {
   jurisdiction: string;
   open: boolean;
@@ -67,9 +85,17 @@ const JurisdictionIntelligence = ({ jurisdiction, open }: Props) => {
                   <p className="text-xs font-sans text-foreground/80 leading-relaxed">
                     {row.description}
                   </p>
-                  <p className="text-[10px] font-mono text-muted-foreground/70 text-right mt-1.5">
-                    {row.source}
-                  </p>
+                  <div className="flex items-center justify-between gap-2 mt-1.5 flex-wrap">
+                    <span
+                      className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60 cursor-help"
+                      title={formatRowUpdatedFull(row.updated_at)}
+                    >
+                      Updated {formatRowUpdatedShort(row.updated_at) ?? "—"}
+                    </span>
+                    <span className="text-[10px] font-mono text-muted-foreground/70">
+                      {row.source}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -132,9 +158,17 @@ export const JurisdictionIntelligencePanel = ({
               <p className="text-xs font-sans text-foreground/80 leading-relaxed">
                 {row.description}
               </p>
-              <p className="text-[10px] font-mono text-muted-foreground/70 text-right mt-1.5">
-                {row.source}
-              </p>
+              <div className="flex items-center justify-between gap-2 mt-1.5 flex-wrap">
+                <span
+                  className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground/60 cursor-help"
+                  title={formatRowUpdatedFull(row.updated_at)}
+                >
+                  Updated {formatRowUpdatedShort(row.updated_at) ?? "—"}
+                </span>
+                <span className="text-[10px] font-mono text-muted-foreground/70">
+                  {row.source}
+                </span>
+              </div>
             </div>
           );
         })}
