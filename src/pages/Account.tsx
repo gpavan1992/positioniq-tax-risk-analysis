@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Loader2, Sparkles } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
-import { useToast } from "@/hooks/use-toast";
+import { useBillingPortal } from "@/hooks/useBillingPortal";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const formatDate = (iso: string | null) => {
@@ -28,39 +27,11 @@ const Account = () => {
     monthlyLimit,
   } = useSubscription();
   const { show: showUpgrade } = useUpgradeModal();
-  const { toast } = useToast();
-  const [portalLoading, setPortalLoading] = useState(false);
+  const { openPortal, loading: portalLoading } = useBillingPortal();
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/auth", { replace: true });
   }, [authLoading, user, navigate]);
-
-  const openPortal = async () => {
-    const portalWindow = window.open("about:blank", "_blank");
-    setPortalLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("get-customer-portal");
-      if (error || !data?.url) {
-        throw new Error(data?.error || error?.message || "Could not open billing portal");
-      }
-
-      if (!portalWindow) {
-        throw new Error("Please allow pop-ups to open the billing portal.");
-      }
-
-      portalWindow.location.href = data.url;
-      portalWindow.focus();
-    } catch (e: any) {
-      portalWindow?.close();
-      toast({
-        title: "Couldn't open billing portal",
-        description: e?.message || "Please try again shortly.",
-        variant: "destructive",
-      });
-    } finally {
-      setPortalLoading(false);
-    }
-  };
 
   if (authLoading || subLoading) {
     return (

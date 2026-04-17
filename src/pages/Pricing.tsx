@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { initializePaddle, getPaddlePriceId } from "@/lib/paddle";
 import { useToast } from "@/hooks/use-toast";
+import { useBillingPortal } from "@/hooks/useBillingPortal";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const FREE_FEATURES = [
@@ -54,6 +55,7 @@ const Pricing = () => {
   const { user } = useAuth();
   const { isPro, refresh } = useSubscription();
   const { toast } = useToast();
+  const { openPortal, loading: portalLoading } = useBillingPortal();
   const [loading, setLoading] = useState(false);
   const [cycle, setCycle] = useState<Cycle>("annual");
 
@@ -242,10 +244,18 @@ const Pricing = () => {
               </ul>
               {isPro ? (
                 <button
-                  onClick={() => navigate("/account")}
-                  className="w-full h-12 border border-primary text-primary hover:bg-primary hover:text-primary-foreground font-sans text-xs uppercase tracking-[0.2em] font-medium transition-colors"
+                  onClick={openPortal}
+                  disabled={portalLoading}
+                  className="w-full h-12 border border-primary text-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-60 disabled:pointer-events-none font-sans text-xs uppercase tracking-[0.2em] font-medium transition-colors flex items-center justify-center gap-2"
                 >
-                  You're on Pro · Manage Billing
+                  {portalLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Opening…
+                    </>
+                  ) : (
+                    "You're on Pro · Manage Billing"
+                  )}
                 </button>
               ) : (
                 <button
