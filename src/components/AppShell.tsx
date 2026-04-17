@@ -101,6 +101,12 @@ export const AppHeader = ({ maxW = "max-w-6xl" }: { maxW?: string }) => {
                     </span>
                   )}
                 </button>
+                <button
+                  onClick={() => { setDropdownOpen(false); navigate("/account"); }}
+                  className="w-full text-left px-4 py-2.5 text-xs font-mono text-foreground hover:bg-secondary/50 transition-colors"
+                >
+                  Billing &amp; Plan
+                </button>
                 <div className="border-t border-border" />
                 <button
                   onClick={async () => { setDropdownOpen(false); await signOut(); navigate("/"); }}
