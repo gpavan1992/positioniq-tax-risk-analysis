@@ -12,6 +12,11 @@ import type { TaxFormData } from "@/data/sampleScenarios";
 import type { StrengtheningPlan } from "@/types/strengthening";
 
 const HistoryDetail = () => {
+  useSeo({
+    title: "Saved Analysis — PositionIQ",
+    description: "Review a saved tax position analysis with weaknesses, citations, and strengthening notes.",
+    image: "/og-history.jpg",
+  });
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();

@@ -38,6 +38,11 @@ const riskBar = (level: string) => {
 };
 
 const Compare = () => {
+  useSeo({
+    title: "Compare Analyses — PositionIQ",
+    description: "Side-by-side comparison of saved tax positions, weaknesses, and risk scores.",
+    image: "/og-history.jpg",
+  });
   const navigate = useNavigate();
   const { toast } = useToast();
   const [params] = useSearchParams();
