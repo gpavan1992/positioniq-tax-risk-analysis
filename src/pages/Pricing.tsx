@@ -6,6 +6,7 @@ import { useSubscription } from "@/contexts/SubscriptionContext";
 import { initializePaddle, getPaddlePriceId } from "@/lib/paddle";
 import { useToast } from "@/hooks/use-toast";
 import { useBillingPortal } from "@/hooks/useBillingPortal";
+import { useSeo } from "@/hooks/useSeo";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const FREE_FEATURES = [
@@ -49,6 +50,11 @@ const FAQ = [
 type Cycle = "annual" | "monthly";
 
 const Pricing = () => {
+  useSeo({
+    title: "Pricing — PositionIQ",
+    description: "Single plan, unlimited analyses, cancel anytime. Built for the stakes you defend.",
+    image: "/og-pricing.jpg",
+  });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromAuth = searchParams.get("from") === "auth";

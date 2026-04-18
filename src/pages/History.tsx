@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
+import { useSeo } from "@/hooks/useSeo";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import type { TaxAnalysis } from "@/types/analysis";
 
@@ -37,6 +38,11 @@ const formatDate = (iso: string) => {
 };
 
 const History = () => {
+  useSeo({
+    title: "History — PositionIQ",
+    description: "Saved analyses, audit trail, and a searchable archive of every position.",
+    image: "/og-history.jpg",
+  });
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
