@@ -1,6 +1,12 @@
 import { AppHeader, AppFooter } from "@/components/AppShell";
+import { useSeo } from "@/hooks/useSeo";
 
-const Privacy = () => (
+const Privacy = () => {
+  useSeo({
+    title: "Privacy Notice — PositionIQ",
+    description: "How PositionIQ collects, processes, and protects your data.",
+  });
+  return (
   <div className="min-h-screen bg-background flex flex-col">
     <AppHeader />
     <main className="max-w-3xl mx-auto w-full px-6 py-12 flex-1">
