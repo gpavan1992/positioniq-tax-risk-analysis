@@ -50,6 +50,11 @@ const FAQ = [
 type Cycle = "annual" | "monthly";
 
 const Pricing = () => {
+  useSeo({
+    title: "Pricing — PositionIQ",
+    description: "Single plan, unlimited analyses, cancel anytime. Built for the stakes you defend.",
+    image: "/og-pricing.jpg",
+  });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromAuth = searchParams.get("from") === "auth";

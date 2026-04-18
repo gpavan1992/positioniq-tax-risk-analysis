@@ -18,6 +18,11 @@ const formatDate = (iso: string | null) => {
 };
 
 const Account = () => {
+  useSeo({
+    title: "Account — PositionIQ",
+    description: "Manage your subscription, billing, and preferences.",
+    image: "/og-account.jpg",
+  });
   const navigate = useNavigate();
   const { user, profile, loading: authLoading } = useAuth();
   const {

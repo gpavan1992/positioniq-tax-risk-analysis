@@ -38,6 +38,11 @@ const formatDate = (iso: string) => {
 };
 
 const History = () => {
+  useSeo({
+    title: "History — PositionIQ",
+    description: "Saved analyses, audit trail, and a searchable archive of every position.",
+    image: "/og-history.jpg",
+  });
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
