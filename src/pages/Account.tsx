@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
 import { useBillingPortal } from "@/hooks/useBillingPortal";
+import { useSeo } from "@/hooks/useSeo";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const formatDate = (iso: string | null) => {
