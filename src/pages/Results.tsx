@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
+import { useSeo } from "@/hooks/useSeo";
 
 import type { TaxFormData } from "@/data/sampleScenarios";
 import type { TaxAnalysis } from "@/types/analysis";
