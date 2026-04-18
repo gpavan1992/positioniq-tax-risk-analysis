@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useSeo } from "@/hooks/useSeo";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import type { TaxAnalysis } from "@/types/analysis";
 
@@ -37,6 +38,11 @@ const riskBar = (level: string) => {
 };
 
 const Compare = () => {
+  useSeo({
+    title: "Compare Analyses — PositionIQ",
+    description: "Side-by-side comparison of saved tax positions, weaknesses, and risk scores.",
+    image: "/og-history.jpg",
+  });
   const navigate = useNavigate();
   const { toast } = useToast();
   const [params] = useSearchParams();

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSeo } from "@/hooks/useSeo";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import AnalysisReport from "@/components/AnalysisReport";
 import type { TaxAnalysis } from "@/types/analysis";
@@ -11,6 +12,11 @@ import type { TaxFormData } from "@/data/sampleScenarios";
 import type { StrengtheningPlan } from "@/types/strengthening";
 
 const HistoryDetail = () => {
+  useSeo({
+    title: "Saved Analysis — PositionIQ",
+    description: "Review a saved tax position analysis with weaknesses, citations, and strengthening notes.",
+    image: "/og-history.jpg",
+  });
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { toast } = useToast();

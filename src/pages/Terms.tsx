@@ -1,7 +1,13 @@
 import { AppHeader, AppFooter } from "@/components/AppShell";
 import { Link } from "react-router-dom";
+import { useSeo } from "@/hooks/useSeo";
 
-const Terms = () => (
+const Terms = () => {
+  useSeo({
+    title: "Terms & Conditions — PositionIQ",
+    description: "The terms governing your use of PositionIQ.",
+  });
+  return (
   <div className="min-h-screen bg-background flex flex-col">
     <AppHeader />
     <main className="max-w-3xl mx-auto w-full px-6 py-12 flex-1">
@@ -202,6 +208,7 @@ const Terms = () => (
     </main>
     <AppFooter />
   </div>
-);
+  );
+};
 
 export default Terms;

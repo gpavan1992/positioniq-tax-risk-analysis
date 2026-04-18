@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useUpgradeModal } from "@/contexts/UpgradeModalContext";
+import { useSeo } from "@/hooks/useSeo";
 
 import type { TaxFormData } from "@/data/sampleScenarios";
 import type { TaxAnalysis } from "@/types/analysis";
@@ -15,6 +16,10 @@ import AnalysisReport from "@/components/AnalysisReport";
 import { AppHeader, AppFooter } from "@/components/AppShell";
 
 const Results = () => {
+  useSeo({
+    title: "Analysis Results — PositionIQ",
+    description: "Adversarial risk analysis, weaknesses, and authority citations for your tax position.",
+  });
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
