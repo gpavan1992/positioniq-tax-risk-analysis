@@ -186,6 +186,7 @@ const Privacy = () => {
     </main>
     <AppFooter />
   </div>
-);
+  );
+};
 
 export default Privacy;

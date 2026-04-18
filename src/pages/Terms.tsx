@@ -208,6 +208,7 @@ const Terms = () => {
     </main>
     <AppFooter />
   </div>
-);
+  );
+};
 
 export default Terms;
