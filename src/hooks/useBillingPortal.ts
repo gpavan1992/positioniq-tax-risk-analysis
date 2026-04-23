@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { ToastAction } from "@/components/ui/toast";
 
 /**
  * Opens the Paddle customer portal in a new tab using a robust pattern:
@@ -15,8 +16,8 @@ export const useBillingPortal = () => {
   const [loading, setLoading] = useState(false);
 
   const openPortal = async () => {
-    // Open a blank tab synchronously to preserve the user gesture (avoids popup blockers).
-    const portalWindow = window.open("about:blank", "_blank");
+    // Start with a real top-level navigation target so browsers treat the final portal load as a normal tab navigation.
+    const portalWindow = window.open("/account", "_blank", "noopener,noreferrer");
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("get-customer-portal");
@@ -25,17 +26,22 @@ export const useBillingPortal = () => {
       }
 
       if (portalWindow && !portalWindow.closed) {
-        portalWindow.location.href = data.url;
+        portalWindow.location.replace(data.url);
         portalWindow.focus();
       } else {
-        // Popup was blocked or closed — fall back to navigating the current tab.
-        window.location.href = data.url;
+        // Popup was blocked or closed — use a top-level navigation in the current tab.
+        window.location.assign(data.url);
       }
     } catch (e: any) {
       portalWindow?.close();
       toast({
         title: "Couldn't open billing portal",
         description: e?.message || "Please try again shortly.",
+        action: (
+          <ToastAction altText="Open billing in this tab" onClick={() => window.location.assign("/pricing")}>
+            Back to pricing
+          </ToastAction>
+        ),
         variant: "destructive",
       });
     } finally {
