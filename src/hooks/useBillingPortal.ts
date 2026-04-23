@@ -15,20 +15,22 @@ export const useBillingPortal = () => {
   const [loading, setLoading] = useState(false);
 
   const openPortal = async () => {
+    // Open a blank tab synchronously to preserve the user gesture (avoids popup blockers).
     const portalWindow = window.open("about:blank", "_blank");
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("get-customer-portal");
       if (error || !data?.url) {
-        throw new Error(data?.error || error?.message || "Could not open billing portal");
+        throw new Error((data as any)?.error || error?.message || "Could not open billing portal");
       }
 
-      if (!portalWindow) {
-        throw new Error("Please allow pop-ups to open the billing portal.");
+      if (portalWindow && !portalWindow.closed) {
+        portalWindow.location.href = data.url;
+        portalWindow.focus();
+      } else {
+        // Popup was blocked or closed — fall back to navigating the current tab.
+        window.location.href = data.url;
       }
-
-      portalWindow.location.href = data.url;
-      portalWindow.focus();
     } catch (e: any) {
       portalWindow?.close();
       toast({
