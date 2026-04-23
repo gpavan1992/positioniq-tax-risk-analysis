@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { ToastAction } from "@/components/ui/toast";
 
 /**
  * Opens the Paddle customer portal in a new tab using a robust pattern:
@@ -15,9 +14,20 @@ export const useBillingPortal = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
+  const navigateTopLevel = (url: string) => {
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.assign(url);
+        return true;
+      }
+    } catch {
+      // Ignore cross-frame access issues and fall through to standard navigation.
+    }
+    return false;
+  };
+
   const openPortal = async () => {
-    // Start with a real top-level navigation target so browsers treat the final portal load as a normal tab navigation.
-    const portalWindow = window.open("/account", "_blank", "noopener,noreferrer");
+    const portalWindow = window.open("about:blank", "_blank");
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("get-customer-portal");
@@ -25,7 +35,9 @@ export const useBillingPortal = () => {
         throw new Error((data as any)?.error || error?.message || "Could not open billing portal");
       }
 
-      if (portalWindow && !portalWindow.closed) {
+      if (navigateTopLevel(data.url)) {
+        portalWindow?.close();
+      } else if (portalWindow && !portalWindow.closed) {
         portalWindow.location.replace(data.url);
         portalWindow.focus();
       } else {
@@ -37,11 +49,6 @@ export const useBillingPortal = () => {
       toast({
         title: "Couldn't open billing portal",
         description: e?.message || "Please try again shortly.",
-        action: (
-          <ToastAction altText="Open billing in this tab" onClick={() => window.location.assign("/pricing")}>
-            Back to pricing
-          </ToastAction>
-        ),
         variant: "destructive",
       });
     } finally {
