@@ -14,8 +14,19 @@ export const useBillingPortal = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
+  const navigateTopLevel = (url: string) => {
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.assign(url);
+        return true;
+      }
+    } catch {
+      // Ignore cross-frame access issues and fall through to standard navigation.
+    }
+    return false;
+  };
+
   const openPortal = async () => {
-    // Open a blank tab synchronously to preserve the user gesture (avoids popup blockers).
     const portalWindow = window.open("about:blank", "_blank");
     setLoading(true);
     try {
@@ -24,12 +35,14 @@ export const useBillingPortal = () => {
         throw new Error((data as any)?.error || error?.message || "Could not open billing portal");
       }
 
-      if (portalWindow && !portalWindow.closed) {
-        portalWindow.location.href = data.url;
+      if (navigateTopLevel(data.url)) {
+        portalWindow?.close();
+      } else if (portalWindow && !portalWindow.closed) {
+        portalWindow.location.replace(data.url);
         portalWindow.focus();
       } else {
-        // Popup was blocked or closed — fall back to navigating the current tab.
-        window.location.href = data.url;
+        // Popup was blocked or closed — use a top-level navigation in the current tab.
+        window.location.assign(data.url);
       }
     } catch (e: any) {
       portalWindow?.close();
